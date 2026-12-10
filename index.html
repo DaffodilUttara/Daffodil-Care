@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daffodil Care | Daffodil Nursing College</title>
+  <style>
+    :root {
+      --bg: #f4f7fc;
+      --surface: #ffffff;
+      --subtle: #eef3fa;
+      --ink: #111827;
+      --muted: #5b6475;
+      --border: rgba(21, 67, 140, 0.14);
+      --border-strong: rgba(21, 67, 140, 0.28);
+
+      /* Official DNC Brand Palette */
+      --dnc-blue: #15438c;
+      --dnc-blue-hover: #0f326b;
+      --dnc-blue-tint: #edf3fc;
+      --dnc-red: #dc2626;
+      --dnc-red-tint: #fef2f2;
+
+      --verified: #047857;
+      --verified-bg: #ecfdf5;
+      --verified-border: #a7f3d0;
+
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px -6px rgba(21, 67, 140, 0.1);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Frosted Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(244, 247, 252, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 28px;
+      background: var(--border-strong);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+      color: var(--dnc-blue);
+      line-height: 1.15;
+    }
+
+    .brand-tagline {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .safety-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--dnc-blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .safety-pill:hover {
+      background: var(--dnc-blue-tint);
+      border-color: var(--dnc-blue);
+    }
+
+    .safety-pill svg {
+      width: 16px;
+      height: 16px;
+      color: var(--dnc-red);
+      flex-shrink: 0;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: var(--subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: var(--dnc-blue);
+      transition: width 0.28s ease;
+    }
+
+    /* Main Stage */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 38px 24px 64px;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .step {
+      display: none;
+      animation: fadeUp 0.24s ease-out;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Styled Back Pill Button */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+      padding: 8px 15px 8px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .back-btn svg {
+      width: 16px;
+      height: 16px;
+      color: var(--dnc-blue);
+      transition: transform 0.15s;
+    }
+
+    .back-btn:hover {
+      background: var(--dnc-blue-tint);
+      border-color: var(--dnc-blue);
+      color: var(--dnc-blue);
+    }
+
+    .back-btn:hover svg {
+      transform: translateX(-2px);
+    }
+
+    .step-kicker {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--dnc-red);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3.4vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .lead {
+      margin: 0 0 26px;
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+
+    /* Input Card */
+    .input-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .age-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .age-input {
+      width: 140px;
+      height: 58px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .age-input:focus {
+      outline: none;
+      border-color: var(--dnc-blue);
+      background: var(--surface);
+    }
+
+    .age-unit {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--dnc-red);
+    }
+
+    /* Checkbox Option Cards (Vertically Centered Ticks) */
+    .checkbox-list {
+      display: grid;
+      gap: 11px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .check-card:hover {
+      border-color: var(--dnc-blue);
+    }
+
+    .check-card.checked {
+      border-color: var(--dnc-blue);
+      background: var(--dnc-blue-tint);
+    }
+
+    .check-card input[type="checkbox"] {
+      margin: 0;
+      width: 21px;
+      height: 21px;
+      accent-color: var(--dnc-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .check-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Time Picker Grid */
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .time-field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .select-box {
+      width: 100%;
+      height: 54px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .select-box:focus {
+      outline: none;
+      border-color: var(--dnc-blue);
+    }
+
+    .duration-pill {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--dnc-blue-tint);
+      color: var(--dnc-blue);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* High-Contrast Single-Select Area Pills */
+    .area-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+    }
+
+    .area-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .area-pill:hover {
+      border-color: var(--dnc-blue);
+      background: var(--dnc-blue-tint);
+    }
+
+    .area-pill.selected {
+      background: var(--dnc-blue);
+      border-color: var(--dnc-blue);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(21, 67, 140, 0.26);
+    }
+
+    .area-check {
+      display: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .area-pill.selected .area-check {
+      display: inline;
+    }
+
+    /* Primary CTA Button */
+    .primary-btn {
+      width: 100%;
+      height: 56px;
+      margin-top: 24px;
+      border: none;
+      border-radius: 14px;
+      background: var(--dnc-blue);
+      color: #ffffff;
+      font-size: 1.02rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .primary-btn:hover {
+      background: var(--dnc-blue-hover);
+    }
+
+    /* Request Summary Card (Step 5) */
+    .request-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .request-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .request-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .edit-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--dnc-blue);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .edit-pill-btn:hover {
+      background: var(--dnc-blue-tint);
+      border-color: var(--dnc-blue);
+    }
+
+    .request-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .req-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--subtle);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .req-chip.highlight {
+      background: var(--dnc-blue-tint);
+      color: var(--dnc-blue);
+    }
+
+    /* Matched Nurse Card with Portrait Avatar */
+    .nurse-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .nurse-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .nurse-card.top-match {
+      border-color: rgba(4, 120, 87, 0.35);
+    }
+
+    .nurse-top-flex {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .nurse-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: cover;
+      object-position: center top;
+      background: var(--subtle);
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .nurse-info-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nurse-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nurse-identity {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .nurse-identity span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .match-reward {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px 5px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1px solid var(--verified-border);
+      color: var(--verified);
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(4, 120, 87, 0.12);
+      animation: badgePop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+      flex-shrink: 0;
+    }
+
+    @keyframes badgePop {
+      0%   { opacity: 0; transform: scale(0.82); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .match-ring {
+      width: 20px;
+      height: 20px;
+      transform: rotate(-90deg);
+    }
+
+    .match-ring-bg {
+      fill: none;
+      stroke: rgba(4, 120, 87, 0.18);
+      stroke-width: 3;
+    }
+
+    .match-ring-fill {
+      fill: none;
+      stroke: var(--verified);
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .nurse-degree {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--dnc-blue);
+      margin-top: 8px;
+    }
+
+    .nurse-exp {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .nurse-skills-line {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nurse-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .nurse-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rate-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rate-text small {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .book-btn {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 12px;
+      background: var(--dnc-blue);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .book-btn:hover {
+      background: var(--dnc-blue-hover);
+    }
+
+    /* Modern Web Receipt Summary (Step 6) */
+    .receipt-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-md);
+      padding: 26px;
+    }
+
+    .receipt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .receipt-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .receipt-brand img {
+      height: 32px;
+      width: auto;
+    }
+
+    .receipt-brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--dnc-blue);
+      line-height: 1.15;
+    }
+
+    .receipt-brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .receipt-meta {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .receipt-meta strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .receipt-nurse-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      border-radius: 14px;
+      background: var(--dnc-blue-tint);
+      border: 1px solid var(--border);
+    }
+
+    .receipt-nurse-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      object-fit: cover;
+      object-position: center top;
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .receipt-nurse-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .receipt-nurse-sub {
+      font-size: 0.8rem;
+      color: var(--dnc-blue);
+      font-weight: 600;
+    }
+
+    .receipt-body {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      color: var(--muted);
+      transition: background 0.12s ease;
+    }
+
+    .sum-row:nth-child(even) {
+      background: var(--bg);
+    }
+
+    .sum-row:hover {
+      background: var(--dnc-blue-tint);
+    }
+
+    .sum-row strong {
+      color: var(--ink);
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .receipt-total-section {
+      padding-top: 18px;
+    }
+
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--subtle);
+    }
+
+    .receipt-total-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .receipt-total-sub {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .receipt-total-amount {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--dnc-blue);
+      letter-spacing: -0.02em;
+    }
+
+    /* Confirmed PIN Card */
+    .pin-stub {
+      margin-top: 18px;
+      padding: 22px 20px;
+      border-radius: 16px;
+      background: var(--verified-bg);
+      border: 1.5px solid var(--verified-border);
+      text-align: center;
+      animation: badgePop 0.4s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+    }
+
+    .pin-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--verified);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .pin-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--verified);
+    }
+
+    .pin-digits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: var(--verified);
+      margin: 6px 0;
+    }
+
+    .pin-note {
+      font-size: 0.88rem;
+      color: var(--ink);
+      line-height: 1.45;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    /* Safety Guidelines Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(5px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal-bg.open {
+      display: grid;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--dnc-blue-tint);
+      color: var(--dnc-blue);
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .modal-sub {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--subtle);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .safety-cards {
+      display: grid;
+      gap: 10px;
+    }
+
+    .s-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .s-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--dnc-blue);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .s-card strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .s-card span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .sos-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--dnc-red);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .sos-alert {
+      display: none;
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--dnc-red-tint);
+      border: 1px solid #fecaca;
+      color: var(--dnc-red);
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 600px) {
+      .time-grid { grid-template-columns: 1fr; }
+      .brand-tagline { display: none; }
+      .receipt-card { padding: 20px 18px; }
+      .nurse-top-flex { gap: 12px; }
+      .nurse-avatar { width: 58px; height: 58px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <header>
+    <div class="nav">
+      <div class="brand" onclick="goToStep(1)">
+        <img
+          src="https://dnc.edu.bd/wp-content/uploads/2020/02/dnc-logo.png"
+          alt="Daffodil Nursing College"
+          class="brand-logo"
+          onerror="this.style.display='none'"
+        />
+        <div class="brand-divider"></div>
+        <div class="brand-text">
+          <span class="brand-title">Daffodil Care</span>
+          <span class="brand-tagline">Trusted Home Nursing Care</span>
+        </div>
+      </div>
+
+      <button type="button" class="safety-pill" onclick="openSafetyModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span>Safety Guidelines</span>
+      </button>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stage">
+
+      <!-- QUESTION 1: AGE OF PATIENT (REAL NUMBERS ONLY) -->
+      <section class="step active" id="step-1">
+        <div class="step-kicker">Question 1 of 4</div>
+        <h1>How old is the patient?</h1>
+        <p class="lead">Enter the patient's age in years so we can match the right nursing specialization.</p>
+
+        <div class="input-card">
+          <div class="age-row">
+            <input
+              type="text"
+              inputmode="numeric"
+              id="patient-age"
+              class="age-input"
+              placeholder="68"
+              maxlength="3"
+              oninput="sanitizeAge(this)"
+              onkeydown="if(event.key==='Enter') submitAge()"
+            />
+            <span class="age-unit">years old</span>
+          </div>
+          <div class="error-msg" id="age-error">Please enter a valid whole number between 1 and 120.</div>
+        </div>
+
+        <button type="button" class="primary-btn" onclick="submitAge()">Continue</button>
+      </section>
+
+      <!-- QUESTION 2: CHECKBOXES FOR CARE NEEDS -->
+      <section class="step" id="step-2">
+        <button type="button" class="back-btn" onclick="goToStep(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Back</span>
+        </button>
+        <div class="step-kicker">Question 2 of 4</div>
+        <h1>What are they recovering from or needing help with?</h1>
+        <p class="lead">Select one or more care requirements.</p>
+
+        <div class="checkbox-list" id="need-list"></div>
+        <div class="error-msg" id="need-error">Please select at least one care requirement.</div>
+
+        <button type="button" class="primary-btn" onclick="submitNeeds()">Continue</button>
+      </section>
+
+      <!-- QUESTION 3: DUTY TIME WINDOW (X AM/PM TO Y AM/PM) -->
+      <section class="step" id="step-3">
+        <button type="button" class="back-btn" onclick="goToStep(2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Back</span>
+        </button>
+        <div class="step-kicker">Question 3 of 4</div>
+        <h1>What duty hours do you need?</h1>
+        <p class="lead">Choose the exact start and end time for the nurse's shift.</p>
+
+        <div class="input-card">
+          <div class="time-grid">
+            <div class="time-field">
+              <label for="start-time">Start Time</label>
+              <select id="start-time" class="select-box" onchange="updateHoursPreview()"></select>
+            </div>
+            <div class="time-field">
+              <label for="end-time">End Time</label>
+              <select id="end-time" class="select-box" onchange="updateHoursPreview()"></select>
+            </div>
+          </div>
+
+          <div class="duration-pill" id="duration-preview">
+            <span>Total Duty Duration</span>
+            <strong>4 Hours (9:00 AM to 1:00 PM)</strong>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" onclick="submitSchedule()">Continue</button>
+      </section>
+
+      <!-- QUESTION 4: SINGLE-SELECT HIGH-CONTRAST ROUND AREA BUTTONS -->
+      <section class="step" id="step-4">
+        <button type="button" class="back-btn" onclick="goToStep(3)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Back</span>
+        </button>
+        <div class="step-kicker">Question 4 of 4</div>
+        <h1>Which area is the patient in?</h1>
+        <p class="lead">Tap one area below to see available Daffodil nurses.</p>
+
+        <div class="input-card">
+          <div class="area-pills" id="area-pills"></div>
+        </div>
+
+        <button type="button" class="primary-btn" onclick="submitArea()">Find Matching Nurses</button>
+      </section>
+
+      <!-- STEP 5: MATCHED DAFFODIL NURSES -->
+      <section class="step" id="step-5">
+        <button type="button" class="back-btn" onclick="goToStep(4)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Change Area</span>
+        </button>
+        <div class="step-kicker">Verified DNC Nurses</div>
+        <h1>Select your nurse</h1>
+
+        <div class="request-card">
+          <div class="request-card-top">
+            <span class="request-label">Your Care Request</span>
+            <button type="button" class="edit-pill-btn" onclick="goToStep(1)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+              </svg>
+              <span>Edit Answers</span>
+            </button>
+          </div>
+          <div class="request-chips" id="request-chips"></div>
+        </div>
+
+        <div id="matched-nurses"></div>
+      </section>
+
+      <!-- STEP 6: MODERN WEB RECEIPT BOOKING SUMMARY -->
+      <section class="step" id="step-6">
+        <button type="button" class="back-btn" onclick="goToStep(5)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Back to Nurses</span>
+        </button>
+        <div class="step-kicker">Shift Summary</div>
+        <h1 id="confirm-title">Review your care receipt</h1>
+
+        <div class="receipt-card">
+          <div class="receipt-head">
+            <div class="receipt-brand">
+              <img
+                src="https://dnc.edu.bd/wp-content/uploads/2020/02/dnc-logo.png"
+                alt="DNC"
+                onerror="this.style.display='none'"
+              />
+              <div>
+                <div class="receipt-brand-title">Daffodil Care</div>
+                <div class="receipt-brand-sub">Daffodil Nursing College</div>
+              </div>
+            </div>
+            <div class="receipt-meta">
+              <strong id="receipt-id">#DC-2026-482</strong>
+              <span id="receipt-date">Dec 10, 2026</span>
+            </div>
+          </div>
+
+          <div class="receipt-nurse-banner" id="receipt-nurse-banner"></div>
+
+          <div class="receipt-body" id="confirm-rows"></div>
+
+          <div class="receipt-total-section">
+            <div class="receipt-total-row">
+              <div>
+                <span class="receipt-total-label">Total Payable</span>
+                <span class="receipt-total-sub" id="receipt-rate-note">Direct shift settlement</span>
+              </div>
+              <div class="receipt-total-amount" id="receipt-grand-total">0 BDT</div>
+            </div>
+
+            <div id="pre-confirm">
+              <label class="check-card checked" style="margin-top:16px; padding:15px 18px;">
+                <input type="checkbox" id="rx-consent" checked />
+                <div>
+                  <div class="check-title" style="font-size:0.95rem;">Doctor's Prescription Ready</div>
+                  <div class="check-desc">I have a valid prescription ready for any injection, IV drip, or wound care.</div>
+                </div>
+              </label>
+
+              <button type="button" class="primary-btn" onclick="completeBooking()">Confirm Shift</button>
+            </div>
+
+            <div id="post-confirm" style="display:none;">
+              <div class="pin-stub">
+                <div class="pin-status-pill">✓ SHIFT CONFIRMED</div>
+                <div class="pin-label">4-DIGIT ARRIVAL PIN</div>
+                <div class="pin-digits">4829</div>
+                <div class="pin-note">
+                  Share this 4-digit PIN with your nurse at the doorstep alongside their biometric fingerprint and live video check-in.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- SAFETY GUIDELINES MODAL -->
+  <div class="modal-bg" id="safety-modal" onclick="if(event.target===this) closeSafetyModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-badge-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <h2>Safety Guidelines</h2>
+        </div>
+        <button type="button" class="close-x" onclick="closeSafetyModal()">✕</button>
+      </div>
+      <p class="modal-sub">Protection standards active on every Daffodil Care home shift.</p>
+
+      <div class="safety-cards">
+        <div class="s-card">
+          <div class="s-num">1</div>
+          <div>
+            <strong>Verified Profiles</strong>
+            <span>Every nurse and patient household completes phone and identity verification before a shift is confirmed.</span>
+          </div>
+        </div>
+
+        <div class="s-card">
+          <div class="s-num">2</div>
+          <div>
+            <strong>Doctor's Prescription</strong>
+            <span>Injections, IV drips, and wound procedures require a valid doctor's prescription.</span>
+          </div>
+        </div>
+
+        <div class="s-card">
+          <div class="s-num">3</div>
+          <div>
+            <strong>4-Digit Arrival PIN, Fingerprint &amp; Video Check-In</strong>
+            <span>Arrival is verified with your 4-digit PIN, nurse fingerprint check-in, and brief live video check-ins during duty.</span>
+          </div>
+        </div>
+
+        <div class="s-card">
+          <div class="s-num">4</div>
+          <div>
+            <strong>Night Safe-Transit Allowance</strong>
+            <span>Shifts between 8:00 PM and 6:00 AM automatically include a 300 BDT transport allowance.</span>
+          </div>
+        </div>
+
+        <div class="s-card">
+          <div class="s-num">5</div>
+          <div>
+            <strong>Direct Emergency Escalation</strong>
+            <span>One tap shares live GPS coordinates with Fire Service / 999 and the nurse's emergency contacts.</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="sos-btn" onclick="document.getElementById('sos-alert').style.display='block'">
+        Emergency SOS
+      </button>
+      <div class="sos-alert" id="sos-alert">
+        SOS Alert Sent: Live GPS location transmitted directly to Fire Service &amp; Civil Defence (999) and registered Emergency Contacts.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CARE_CATEGORIES = [
+      {
+        id: "postop",
+        title: "Post-Surgery & Wound Care",
+        desc: "Sterile dressing changes, drain care, and post-operative recovery monitoring"
+      },
+      {
+        id: "iv",
+        title: "IV Drip, Injection & Vitals",
+        desc: "Cannula setup, prescribed IV medication, blood pressure, and blood sugar checks"
+      },
+      {
+        id: "elderly",
+        title: "Elderly & Dementia Support",
+        desc: "Daily medication routine, feeding, mobility help, and fall prevention"
+      },
+      {
+        id: "stroke",
+        title: "Stroke & Neuro Recovery",
+        desc: "NG tube or catheter management, bed-sore care, and assisted movement"
+      },
+      {
+        id: "childcare",
+        title: "Childcare & Nanny Support",
+        desc: "Infant feeding, newborn care, sick-child monitoring, and safe daytime supervision"
+      }
+    ];
+
+    const AREAS = [
+      "Uttara",
+      "Mirpur and Pallabi",
+      "Kazipara and Shewrapara",
+      "Agargaon",
+      "Farmgate and Karwan Bazar",
+      "Shahbagh and Motijheel"
+    ];
+
+    // Student Photo Pools by Gender (Repeats automatically when more students are added)
+    const STUDENT_PHOTOS = {
+      F: [
+        "https://github.com/DaffodilUttara/Daffodil-Care/blob/main/F%20student%20DNC%201.jpg?raw=true",
+        "https://github.com/DaffodilUttara/Daffodil-Care/blob/main/F%20student%20DNC%203.jpg?raw=true"
+      ],
+      M: [
+        "https://github.com/DaffodilUttara/Daffodil-Care/blob/main/M%20student%20DNC%202.jpg?raw=true"
+      ]
+    };
+
+    const RAW_NURSES = [
+      {
+        id: 1,
+        gender: "F",
+        name: "Farhana Akter, RN",
+        bnmc: "BNMC #RN-53104",
+        degree: "Post Basic BSc in Nursing (Daffodil Nursing College)",
+        exp: "4 yrs hospital experience • Geriatric & Dementia Care Specialist",
+        skillsText: "Elderly care, dementia support, IV therapy & vitals",
+        categories: ["elderly", "iv", "postop"],
+        zones: ["Uttara"],
+        hourly: 550
+      },
+      {
+        id: 2,
+        gender: "F",
+        name: "Nusrat Jahan, RN",
+        bnmc: "BNMC #RN-48219",
+        degree: "BSc in Nursing (Daffodil Nursing College)",
+        exp: "6 yrs hospital experience • Former ICU & Surgical Ward Nurse",
+        skillsText: "Post-surgery wound care, IV drip, stroke & catheter management",
+        categories: ["postop", "iv", "stroke"],
+        zones: ["Uttara", "Mirpur and Pallabi"],
+        hourly: 600
+      },
+      {
+        id: 3,
+        gender: "F",
+        name: "Sadia Rahman, RN",
+        bnmc: "BNMC #RN-58902",
+        degree: "Diploma in Nursing Science & Midwifery (Daffodil Nursing College)",
+        exp: "3 yrs clinical experience • Maternal & Pediatric Ward Nurse",
+        skillsText: "Childcare, newborn & maternal nursing, pediatric vitals",
+        categories: ["childcare", "iv", "elderly"],
+        zones: ["Uttara", "Kazipara and Shewrapara", "Agargaon", "Farmgate and Karwan Bazar"],
+        hourly: 500
+      },
+      {
+        id: 4,
+        gender: "M",
+        name: "Tanvir Hasan, RN",
+        bnmc: "BNMC #RN-44910",
+        degree: "BSc in Nursing (Daffodil Nursing College)",
+        exp: "5 yrs hospital experience • Emergency & Neuro Trauma Nurse",
+        skillsText: "Stroke rehabilitation, NG tube care, emergency & trauma nursing",
+        categories: ["stroke", "postop", "iv"],
+        zones: ["Mirpur and Pallabi", "Agargaon", "Farmgate and Karwan Bazar", "Shahbagh and Motijheel"],
+        hourly: 600
+      }
+    ];
+
+    // Assign gender-matched photos with automatic repeat cycling
+    const genderCounters = { F: 0, M: 0 };
+    const NURSES = RAW_NURSES.map((nurse) => {
+      const pool = STUDENT_PHOTOS[nurse.gender] || STUDENT_PHOTOS.F;
+      const idx = genderCounters[nurse.gender] % pool.length;
+      genderCounters[nurse.gender]++;
+      return { ...nurse, photo: pool[idx] };
+    });
+
+    const state = {
+      age: null,
+      selectedCategories: new Set(["postop"]),
+      startHour: 9,
+      endHour: 13,
+      totalHours: 4,
+      timeWindowLabel: "9:00 AM to 1:00 PM",
+      area: "Uttara"
+    };
+
+    // Build Checkbox Options
+    const needListEl = document.getElementById("need-list");
+    CARE_CATEGORIES.forEach((cat) => {
+      const label = document.createElement("label");
+      label.className = "check-card" + (state.selectedCategories.has(cat.id) ? " checked" : "");
+      label.innerHTML = `
+        <input type="checkbox" value="${cat.id}" ${state.selectedCategories.has(cat.id) ? "checked" : ""} />
+        <div>
+          <div class="check-title">${cat.title}</div>
+          <div class="check-desc">${cat.desc}</div>
+        </div>
+      `;
+      const box = label.querySelector("input");
+      box.addEventListener("change", () => {
+        if (box.checked) {
+          state.selectedCategories.add(cat.id);
+          label.classList.add("checked");
+        } else {
+          state.selectedCategories.delete(cat.id);
+          label.classList.remove("checked");
+        }
+        document.getElementById("need-error").style.display = "none";
+      });
+      needListEl.appendChild(label);
+    });
+
+    // Build Single-Select High-Contrast Area Pills
+    function renderAreaPills() {
+      const container = document.getElementById("area-pills");
+      container.innerHTML = "";
+      AREAS.forEach((areaName) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "area-pill" + (state.area === areaName ? " selected" : "");
+        btn.innerHTML = `<span class="area-check">✓</span><span>${areaName}</span>`;
+        btn.onclick = () => {
+          state.area = areaName;
+          renderAreaPills();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // Populate Time Dropdowns
+    function formatHour(h) {
+      const hour24 = h % 24;
+      const suffix = hour24 >= 12 ? "PM" : "AM";
+      const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+      return `${hour12}:00 ${suffix}`;
+    }
+
+    const startSel = document.getElementById("start-time");
+    const endSel = document.getElementById("end-time");
+
+    for (let h = 0; h < 24; h++) {
+      startSel.add(new Option(formatHour(h), h));
+      endSel.add(new Option(formatHour(h), h));
+    }
+    startSel.value = 9;
+    endSel.value = 13;
+
+    function updateHoursPreview() {
+      const s = Number(startSel.value);
+      const e = Number(endSel.value);
+      let diff = e - s;
+      if (diff <= 0) diff += 24;
+      state.startHour = s;
+      state.endHour = e;
+      state.totalHours = diff;
+      state.timeWindowLabel = `${formatHour(s)} to ${formatHour(e)}`;
+
+      document.getElementById("duration-preview").innerHTML = `
+        <span>Total Duty Duration</span>
+        <strong>${diff} ${diff === 1 ? "Hour" : "Hours"} (${state.timeWindowLabel})</strong>
+      `;
+    }
+
+    function goToStep(num) {
+      document.querySelectorAll(".step").forEach((el) => el.classList.remove("active"));
+      document.getElementById(`step-${num}`).classList.add("active");
+      document.getElementById("progress-fill").style.width = `${Math.min(100, num * 20)}%`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function sanitizeAge(input) {
+      input.value = input.value.replace(/[^0-9]/g, "");
+      document.getElementById("age-error").style.display = "none";
+    }
+
+    function submitAge() {
+      const raw = document.getElementById("patient-age").value.trim();
+      const num = Number(raw);
+      if (!raw || !Number.isInteger(num) || num < 1 || num > 120) {
+        document.getElementById("age-error").style.display = "block";
+        return;
+      }
+      state.age = num;
+
+      if (num < 12 && state.selectedCategories.size === 1 && state.selectedCategories.has("postop")) {
+        state.selectedCategories.clear();
+        state.selectedCategories.add("childcare");
+        document.querySelectorAll("#need-list .check-card").forEach((card) => {
+          const cb = card.querySelector("input");
+          cb.checked = cb.value === "childcare";
+          card.classList.toggle("checked", cb.checked);
+        });
+      }
+
+      goToStep(2);
+    }
+
+    function submitNeeds() {
+      if (state.selectedCategories.size === 0) {
+        document.getElementById("need-error").style.display = "block";
+        return;
+      }
+      goToStep(3);
+    }
+
+    function submitSchedule() {
+      updateHoursPreview();
+      goToStep(4);
+    }
+
+    function submitArea() {
+      renderMatches();
+      goToStep(5);
+    }
+
+    function renderMatches() {
+      const selectedTitles = CARE_CATEGORIES
+        .filter((c) => state.selectedCategories.has(c.id))
+        .map((c) => c.title);
+
+      const chipsEl = document.getElementById("request-chips");
+      chipsEl.innerHTML = `
+        <span class="req-chip highlight">Age ${state.age}</span>
+        <span class="req-chip highlight">${state.area}</span>
+        <span class="req-chip">${state.timeWindowLabel} (${state.totalHours}h)</span>
+        ${selectedTitles.map((t) => `<span class="req-chip">${t}</span>`).join("")}
+      `;
+
+      const ranked = NURSES.map((n) => {
+        const reqArr = Array.from(state.selectedCategories);
+        const hits = reqArr.filter((id) => n.categories.includes(id)).length;
+        const skillRatio = hits / reqArr.length;
+        const zoneBonus = n.zones.includes(state.area) ? 14 : 0;
+        const matchPct = Math.min(99, Math.round(62 + skillRatio * 24 + zoneBonus));
+        return { ...n, matchPct };
+      }).sort((a, b) => b.matchPct - a.matchPct);
+
+      const circumference = 2 * Math.PI * 8;
+
+      document.getElementById("matched-nurses").innerHTML = ranked.map((n, index) => {
+        const totalBDT = n.hourly * state.totalHours;
+        const dashOffset = circumference * (1 - n.matchPct / 100);
+        const isTop = index === 0;
+        return `
+          <div class="nurse-card ${isTop ? "top-match" : ""}">
+            <div class="nurse-top-flex">
+              <img
+                src="${n.photo}"
+                alt="${n.name}"
+                class="nurse-avatar"
+              />
+              <div class="nurse-info-col">
+                <div class="nurse-header-row">
+                  <div class="nurse-identity">
+                    ${n.name}
+                    <span>${n.bnmc}</span>
+                  </div>
+                  <div class="match-reward" style="animation-delay:${index * 0.08}s">
+                    <svg class="match-ring" viewBox="0 0 22 22">
+                      <circle class="match-ring-bg" cx="11" cy="11" r="8"></circle>
+                      <circle
+                        class="match-ring-fill"
+                        cx="11"
+                        cy="11"
+                        r="8"
+                        stroke-dasharray="${circumference.toFixed(1)}"
+                        stroke-dashoffset="${dashOffset.toFixed(1)}"
+                      ></circle>
+                    </svg>
+                    <span>${n.matchPct}% Match</span>
+                  </div>
+                </div>
+                <div class="nurse-degree">${n.degree}</div>
+                <div class="nurse-exp">${n.exp}</div>
+                <div class="nurse-skills-line">${n.skillsText}</div>
+              </div>
+            </div>
+            <div class="nurse-divider"></div>
+            <div class="nurse-footer-row">
+              <div class="rate-text">${totalBDT.toLocaleString()} BDT <small>/ ${state.totalHours} Hours</small></div>
+              <button type="button" class="book-btn" onclick="selectNurse(${n.id})">Book Nurse</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function hasNightHours(startH, duration) {
+      for (let i = 0; i < duration; i++) {
+        const h = (startH + i) % 24;
+        if (h >= 20 || h < 6) return true;
+      }
+      return false;
+    }
+
+    function selectNurse(id) {
+      const nurse = NURSES.find((n) => n.id === id);
+      const baseCost = nurse.hourly * state.totalHours;
+      const nightAllowance = hasNightHours(state.startHour, state.totalHours) ? 300 : 0;
+      const grandTotal = baseCost + nightAllowance;
+
+      const selectedTitles = CARE_CATEGORIES
+        .filter((c) => state.selectedCategories.has(c.id))
+        .map((c) => c.title)
+        .join(", ");
+
+      const randomRef = Math.floor(100 + Math.random() * 900);
+      document.getElementById("receipt-id").textContent = `#DC-2026-${randomRef}`;
+      document.getElementById("receipt-date").textContent = new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+
+      document.getElementById("confirm-title").textContent = `Review your care receipt`;
+      document.getElementById("pre-confirm").style.display = "block";
+      document.getElementById("post-confirm").style.display = "none";
+
+      document.getElementById("receipt-nurse-banner").innerHTML = `
+        <img src="${nurse.photo}" alt="${nurse.name}" class="receipt-nurse-avatar" />
+        <div>
+          <div class="receipt-nurse-name">${nurse.name}</div>
+          <div class="receipt-nurse-sub">${nurse.bnmc} • ${nurse.degree}</div>
+        </div>
+      `;
+
+      document.getElementById("confirm-rows").innerHTML = `
+        <div class="sum-row"><span>Patient Age</span><strong>${state.age} years</strong></div>
+        <div class="sum-row"><span>Care Scope</span><strong>${selectedTitles}</strong></div>
+        <div class="sum-row"><span>Duty Window</span><strong>${state.timeWindowLabel} (${state.totalHours}h)</strong></div>
+        <div class="sum-row"><span>Location</span><strong>${state.area}</strong></div>
+        <div class="sum-row"><span>Nursing Fee (${nurse.hourly} BDT × ${state.totalHours}h)</span><strong>${baseCost.toLocaleString()} BDT</strong></div>
+        ${nightAllowance ? `<div class="sum-row"><span>Night Safe-Transit Allowance</span><strong>${nightAllowance} BDT</strong></div>` : ""}
+      `;
+
+      document.getElementById("receipt-grand-total").textContent = `${grandTotal.toLocaleString()} BDT`;
+      document.getElementById("receipt-rate-note").textContent = nightAllowance
+        ? "Includes 300 BDT night safe-transit allowance"
+        : `${state.totalHours} hours @ ${nurse.hourly} BDT/hr`;
+
+      goToStep(6);
+    }
+
+    function completeBooking() {
+      document.getElementById("pre-confirm").style.display = "none";
+      document.getElementById("post-confirm").style.display = "block";
+      document.getElementById("confirm-title").textContent = "Your nurse is booked";
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#15438c", "#dc2626", "#047857", "#f59e0b", "#3b82f6"];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: canvas.width * (0.25 + Math.random() * 0.5),
+        y: canvas.height * 0.45,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -6 - Math.random() * 10,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frame = 0;
+      function animate() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        if (frame < 110) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+    function openSafetyModal() {
+      document.getElementById("sos-alert").style.display = "none";
+      document.getElementById("safety-modal").classList.add("open");
+    }
+
+    function closeSafetyModal() {
+      document.getElementById("safety-modal").classList.remove("open");
+    }
+
+    renderAreaPills();
+    updateHoursPreview();
+  </script>
+</body>
+</html>
