@@ -29,7 +29,7 @@
 </head>
 <body x-data="app" :class="{ bn: lang === 'bn' }" x-cloak>
 
-  <!-- ===== Top bar ===== -->
+  <!-- ===== Top bar (clean 3-zone Material 3 bar) ===== -->
   <header class="topbar" :class="{ 'topbar-land': is('/') }">
     <button class="brand" @click="go('/')" aria-label="DNC Care home">
       <img src="assets/dnc-logo.png" alt="Daffodil Nursing College"
@@ -43,9 +43,18 @@
     </button>
     <nav class="land-nav" x-show="is('/')" aria-label="Landing sections">
       <button type="button" @click="scrollToSection('land-care')" x-text="t('land.nav.care')"></button>
+      <button type="button" @click="scrollToSection('land-practice')" x-text="t('land.practiceTitle').split(' ')[0] === 'Clinical' ? 'In practice' : 'প্রশিক্ষণ'"></button>
       <button type="button" @click="scrollToSection('land-how')" x-text="t('land.nav.how')"></button>
       <button type="button" @click="scrollToSection('land-safety')" x-text="t('land.nav.safety')"></button>
       <button type="button" @click="scrollToSection('land-faq')" x-text="t('land.nav.faq')"></button>
+    </nav>
+    <nav class="land-nav" x-show="!is('/')" aria-label="Workspace navigation">
+      <button type="button" @click="go('/family')" :class="{ active: is('/family') }">
+        <span x-text="t('menu.bookings')"></span>
+        <span class="nav-count tabular" x-show="activeBookingCount() > 0" x-text="'(' + num(activeBookingCount()) + ')'"></span>
+      </button>
+      <button type="button" @click="resetMatchState(); go('/family/book/1')" x-text="t('menu.findCare')"></button>
+      <button type="button" @click="go('/nurse')" :class="{ active: starts('/nurse') }" x-text="t('menu.nurse')"></button>
     </nav>
     <div class="top-actions">
       <button class="chip-btn" @click="toggleLang()" x-text="lang === 'en' ? 'বাংলা' : 'English'"></button>
@@ -54,17 +63,8 @@
       </button>
     </div>
   </header>
-  
 
-  <!-- ===== Guide bar ===== -->
-  <template x-if="guideEntry()">
-    <div class="guide">
-      <span class="guide-step" x-text="t('common.step', { n: num(guideEntry()[1]) })"></span>
-      <p x-text="t('guide.' + guideEntry()[0])"></p>
-    </div>
-  </template>
-
-  <main class="stage" :class="{ wide: is('/') }">
+  <main class="stage" :class="{ wide: is('/') || is('/family') || starts('/family/book') || is('/family/review') || is('/family/checkout') || is('/family/matches') || starts('/family/carer') }">
 
     <!-- ===== Landing page (Minimal Google Material 3 UX) ===== -->
     <section x-show="is('/')" class="screen landing">
@@ -87,19 +87,13 @@
           <p class="nb-demo-note" x-text="t('land.demoLine')"></p>
         </div>
 
-        <!-- Modern interactive product showcase (replaces wire tree) -->
+        <!-- Unobstructed hero photo (current simulation lab banner) -->
+        <div class="hero-banner-media">
+          <img src="assets/media/hero-sim-lab.jpg" :alt="t('land.labTitle')" loading="eager" decoding="async" referrerpolicy="no-referrer">
+        </div>
+
+        <!-- Clean static interactive product preview (no ambient animation) -->
         <div class="hero-stage-shell">
-          <span class="hero-orb one" aria-hidden="true"></span>
-          <span class="hero-orb two" aria-hidden="true"></span>
-
-          <div class="hero-float-card a" aria-hidden="true">
-            <span class="msr">verified_user</span>
-            <div>
-              <strong x-text="t('land.floatReg')"></strong>
-              <span x-text="data.carers[0].reg"></span>
-            </div>
-          </div>
-
           <div class="hero-stage-card">
             <div class="stage-tabs" role="tablist" aria-label="Preview">
               <button type="button" role="tab" :aria-selected="heroTab === 'shift'" :class="{ active: heroTab === 'shift' }" @click="setHeroTab('shift')" x-text="t('land.heroTabs.shift')"></button>
@@ -129,7 +123,7 @@
             <div class="hero-pane hero-pane-active" x-show="heroTab === 'nurse'">
               <div class="hp-nurse">
                 <div class="hp-avatar" x-data="{ broken: false }">
-                  <img x-show="!broken" src="assets/f-student-1.jpg" :alt="data.carers[0].name[lang]" referrerpolicy="no-referrer" @error="broken = true">
+                  <img x-show="!broken" src="assets/media/nurse-c1.jpg" :alt="data.carers[0].name[lang]" referrerpolicy="no-referrer" @error="broken = true">
                   <span x-show="broken">FK</span>
                 </div>
                 <div>
@@ -166,14 +160,6 @@
               <p class="hp-note" x-text="t('nurse.medsSample')"></p>
             </div>
           </div>
-
-          <div class="hero-float-card b" aria-hidden="true">
-            <span class="msr green">payments</span>
-            <div>
-              <strong x-text="t('land.floatPaid')"></strong>
-              <span x-text="money(data.prices.rn.day)"></span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -193,15 +179,19 @@
         </div>
       </div>
 
-      <!-- 3. Care we support (Tap a need to begin booking) -->
+      <!-- 3. Care we support (searchable need grid -> straight into booking) -->
       <div id="land-care" class="nb-section nb-featured nb-reveal">
         <div class="nb-featured-intro">
           <h2 x-text="t('land.catTitle')"></h2>
           <p class="nb-sublead" x-text="t('land.catLead')"></p>
+          <div class="m3-search">
+            <span class="msr sm" aria-hidden="true">search</span>
+            <input type="search" x-model="careQuery" :placeholder="t('land.careSearchPh')" :aria-label="t('land.careSearchPh')">
+          </div>
           <button type="button" class="nb-outline-btn" @click="go('/family')" x-text="t('land.ctaBook')"></button>
         </div>
         <div class="nb-featured-grid">
-          <template x-for="(c, i) in cats" :key="c.id">
+          <template x-for="(c, i) in filteredCats()" :key="c.id">
             <button type="button" class="nb-care-card" :class="'tint-' + (i % 4)" @click="startWithNeed(c.id)">
               <span class="nb-care-icon"><span class="msr" x-text="c.icon"></span></span>
               <strong class="nb-care-title" x-text="t('needs.' + c.id)"></strong>
@@ -210,6 +200,28 @@
                 <span class="msr nb-care-arrow">north_east</span>
               </span>
             </button>
+          </template>
+          <p class="muted small" x-show="filteredCats().length === 0" x-text="t('land.careEmpty')"></p>
+        </div>
+      </div>
+
+      <!-- 3b. Real DNC Care in Practice (cropped unobstructed 4:3 photography, clean captions below) -->
+      <div id="land-practice" class="nb-section practice-section nb-reveal">
+        <div class="practice-head">
+          <h2 x-text="t('land.practiceTitle')"></h2>
+          <p class="nb-sublead" x-text="t('land.practiceLead')"></p>
+        </div>
+        <div class="practice-grid">
+          <template x-for="item in t('land.practiceItems')" :key="item.img">
+            <figure class="practice-item">
+              <div class="practice-media">
+                <img :src="item.img" :alt="item.title" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </div>
+              <figcaption>
+                <strong x-text="item.title"></strong>
+                <p x-text="item.desc"></p>
+              </figcaption>
+            </figure>
           </template>
         </div>
       </div>
@@ -270,7 +282,7 @@
             </div>
             <div class="hw-profile">
               <div class="hp-avatar lg" x-data="{ broken: false }">
-                <img x-show="!broken" src="assets/f-student-1.jpg" :alt="data.carers[0].name[lang]" referrerpolicy="no-referrer" @error="broken = true">
+                <img x-show="!broken" src="assets/media/nurse-c1.jpg" :alt="data.carers[0].name[lang]" referrerpolicy="no-referrer" @error="broken = true">
                 <span x-show="broken">FK</span>
               </div>
               <div>
@@ -306,7 +318,7 @@
         </div>
       </div>
 
-      <!-- 5. Safety & Trust (Tonal Google Surface) -->
+      <!-- 5. Safety, Digital & BLC Readiness (Tonal Surface + clean photo) -->
       <div id="land-safety" class="nb-section nb-safety-vault nb-reveal">
         <div class="nb-safety-head">
           <div class="nb-safety-badge-icon" aria-hidden="true"><span class="msr">shield_lock</span></div>
@@ -323,16 +335,21 @@
             </li>
           </template>
         </ul>
+
       </div>
 
-      <!-- 6. Minimal Accordion FAQ + Pricing -->
+      <!-- 6. Searchable FAQ + Pricing -->
       <div id="land-faq" class="nb-section nb-faq-section nb-reveal">
         <div class="nb-faq-head">
           <h2 x-text="t('land.faqTitle')"></h2>
           <p class="nb-sublead" x-text="t('land.faqLead')"></p>
+          <div class="m3-search faq-search">
+            <span class="msr sm" aria-hidden="true">search</span>
+            <input type="search" x-model="faqQuery" :placeholder="t('land.faqSearchPh')" :aria-label="t('land.faqSearchPh')">
+          </div>
         </div>
         <div class="nb-faq-list">
-          <details class="nb-faq-item">
+          <details class="nb-faq-item" x-show="showPriceFaq()">
             <summary x-text="t('land.priceQ')"></summary>
             <div class="nb-faq-body">
               <p x-text="t('land.priceLead', { amount: money(data.prices.membership) })"></p>
@@ -346,59 +363,137 @@
               <p class="hint" x-text="t('land.priceNote')"></p>
             </div>
           </details>
-          <template x-for="(f, i) in t('land.faq')" :key="i">
+          <template x-for="(f, i) in filteredFaq()" :key="i">
             <details class="nb-faq-item">
               <summary x-text="f[0]"></summary>
               <div class="nb-faq-body"><p x-text="f[1]"></p></div>
             </details>
           </template>
+          <p class="muted small faq-empty" x-show="!showPriceFaq() && filteredFaq().length === 0" x-text="t('land.faqEmpty')"></p>
         </div>
       </div>
 
-      <!-- 7. Final Call to Action -->
-      <div class="nb-final-cta">
-        <h2 x-text="t('land.finalTitle')"></h2>
-        <p class="nb-sublead" x-text="t('land.finalLead')"></p>
-        <div class="nb-hero-actions">
-          <button class="btn primary nb-main-cta" @click="go('/family')" x-text="t('land.ctaDemo')"></button>
-          <button class="nb-text-cta" @click="go('/nurse')">
-            <span x-text="t('land.carerQ') + ' ' + t('land.carerLink')"></span>
-            <span class="msr sm">arrow_forward</span>
-          </button>
+      <!-- 7. Final Call to Action (Clean unobstructed slider-hero-2.png joined to solid Daffodil Navy band) -->
+      <div class="nb-final-cta-card nb-reveal">
+        <div class="cta-band-media">
+          <img src="assets/media/cta-digital-care.jpg" :alt="t('land.finalTitle')" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </div>
+        <div class="cta-band-body">
+          <img class="cta-inverse-logo" src="assets/media/dnc-inverse.png" alt="Daffodil Nursing College" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <h2 x-text="t('land.finalTitle')"></h2>
+          <p class="nb-sublead" x-text="t('land.finalLead')"></p>
+          <div class="nb-hero-actions">
+            <button class="btn cta-light-btn nb-main-cta" @click="go('/family')" x-text="t('land.ctaDemo')"></button>
+            <button class="nb-text-cta cta-text-light" @click="go('/nurse')">
+              <span x-text="t('land.carerQ') + ' ' + t('land.carerLink')"></span>
+              <span class="msr sm">arrow_forward</span>
+            </button>
+          </div>
+          <p class="cta-subtle-motto" x-text="t('land.motto')"></p>
         </div>
       </div>
 
     </section>
 
-    <!-- ===== Family home ===== -->
-    <section x-show="is('/family')" class="screen">
-      <h1 x-text="t('home.hello')"></h1>
-      <p class="lead" x-text="t('home.lead')"></p>
-      <button class="btn primary big" @click="resetMatchState(); go('/family/book/1')" x-text="t('home.book')"></button>
-
-      <h2 class="section-title" x-text="t('home.smart')"></h2>
-      <div class="pill-stack">
-        <template x-for="(s, i) in t('home.samples')">
-          <button class="prompt-pill" @click="usePreset(i)">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg>
-            <span x-text="s"></span>
-          </button>
-        </template>
-      </div>
-
-      <h2 class="section-title" x-text="t('home.patients')"></h2>
-      <div class="card patient-card">
-        <div class="avatar soft" x-text="patientName().slice(0,1)"></div>
+    <!-- ===== Family Workspace (My Bookings + Saved Patients + Quick Requests) ===== -->
+    <section x-show="is('/family')" class="screen workspace-screen">
+      <div class="ws-head">
         <div>
-          <strong x-text="patientName()"></strong>
-          <p class="muted" x-text="t('home.patient', { name: t('relations.' + booking.relation), age: t('common.years', { n: digits(booking.age) }), area: patientAddress() })"></p>
-          <p class="muted small" x-text="t('home.record')"></p>
+          <h1 x-text="t('home.hello')"></h1>
+          <p class="lead" x-text="t('home.lead')"></p>
         </div>
+        <button class="btn primary nb-main-cta" @click="resetMatchState(); go('/family/book/1')">
+          <span class="msr sm">add</span>
+          <span x-text="t('home.book')"></span>
+        </button>
+      </div>
+
+      <div class="ws-grid">
+        <!-- Main Column: My Bookings -->
+        <div class="ws-main">
+          <div class="section-head-row">
+            <h2 class="section-title" x-text="t('home.bookingsTitle')"></h2>
+            <span class="muted small tabular" x-show="bookings.length" x-text="num(bookings.length)"></span>
+          </div>
+
+          <div class="empty-state-card" x-show="bookings.length === 0">
+            <span class="msr empty-ico">calendar_month</span>
+            <p x-text="t('home.noBookings')"></p>
+            <button class="btn ghost small" @click="resetMatchState(); go('/family/book/1')" x-text="t('home.book')"></button>
+          </div>
+
+          <div class="bookings-list">
+            <template x-for="b in bookings" :key="b.id">
+              <div class="card booking-item" :class="{ cancelled: b.cancelled }">
+                <div class="bi-top">
+                  <div>
+                    <strong x-text="b.patientName"></strong>
+                    <span class="bi-meta tabular" x-text="b.id + ' · ' + b.dateRangeLabel"></span>
+                  </div>
+                  <span class="bi-status" :class="{ done: b.statusIdx === 4 && !b.cancelled, off: b.cancelled }"
+                        x-text="b.cancelled ? t('home.cancelled') : (b.statusIdx === 4 ? t('home.completedBadge') : t('home.activeBadge'))"></span>
+                </div>
+                <div class="bi-mid">
+                  <img class="bi-avatar" :src="photoSrc(carer(b.carerId))" :alt="carer(b.carerId).name[lang]">
+                  <div>
+                    <b x-text="carer(b.carerId).name[lang]"></b>
+                    <span class="muted small" x-text="b.shiftLabel + ' · ' + money(b.total)"></span>
+                  </div>
+                </div>
+                <div class="bi-actions">
+                  <button type="button" class="btn ghost small" x-show="!b.cancelled" @click="openBookingTrack(b)" x-text="t('home.trackShift')"></button>
+                  <button type="button" class="btn text small" @click="openReceipt(b)" x-text="t('home.viewReceipt')"></button>
+                  <button type="button" class="btn text small" x-show="!b.cancelled && !b.reviewed && b.statusIdx >= 3" @click="openReviewModal(b)" x-text="t('home.leaveReview')"></button>
+                  <button type="button" class="btn text small" @click="rebookRecord(b)" x-text="t('home.rebook')"></button>
+                  <button type="button" class="btn text small danger-txt" x-show="!b.cancelled && b.statusIdx < 3" @click="cancelBookingRecord(b)" x-text="t('home.cancelBooking')"></button>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <h2 class="section-title spaced-top" x-text="t('home.smart')"></h2>
+          <div class="pill-stack">
+            <template x-for="(s, i) in t('home.samples')">
+              <button class="prompt-pill" @click="usePreset(i)">
+                <span class="msr sm">north_east</span>
+                <span x-text="s"></span>
+              </button>
+            </template>
+          </div>
+        </div>
+
+        <!-- Side Column: Saved Patients -->
+        <aside class="ws-side">
+          <div class="section-head-row">
+            <h2 class="section-title" x-text="t('home.patients')"></h2>
+            <button type="button" class="btn text small" @click="openAddPatient()" x-text="'+' + ' ' + t('home.addPatient')"></button>
+          </div>
+          <div class="patients-stack">
+            <template x-for="p in patients" :key="p.id">
+              <div class="card patient-item">
+                <div class="patient-card">
+                  <div class="avatar soft" x-text="p.name.slice(0,1)"></div>
+                  <div class="patient-body">
+                    <strong x-text="p.name"></strong>
+                    <p class="muted" x-text="t('home.patient', { name: t('relations.' + p.relation), age: t('common.years', { n: digits(p.age) }), area: t('areas.' + (p.area || 'uttara')) })"></p>
+                    <p class="muted small" x-show="p.notes" x-text="p.notes"></p>
+                  </div>
+                </div>
+                <div class="patient-actions">
+                  <button type="button" class="btn ghost small" @click="bookForPatient(p)" x-text="t('home.useForBooking')"></button>
+                  <button type="button" class="btn text small" @click="openEditPatient(p)" x-text="t('home.editPatient')"></button>
+                  <button type="button" class="btn text small danger-txt" x-show="patients.length > 1" @click="deletePatient(p.id)" x-text="t('home.deletePatient')"></button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- ===== Booking steps ===== -->
-    <section x-show="starts('/family/book')" class="screen">
+    <!-- ===== Booking steps (2-column desktop with sticky summary) ===== -->
+    <section x-show="starts('/family/book')" class="screen split-screen">
+      <div class="split-main">
       <button class="back" @click="bookStep() > 1 ? go('/family/book/' + (bookStep() - 1)) : go('/family')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
         <span x-text="t('common.back')"></span>
@@ -503,6 +598,18 @@
 
       <p class="error" x-show="error" x-text="error"></p>
       <button class="btn primary big" @click="nextStep()" x-text="t('common.next')"></button>
+      </div>
+      <aside class="split-side">
+        <div class="card sticky-summary">
+          <strong class="ss-title" x-text="t('home.summaryTitle')"></strong>
+          <div class="sum-row"><span x-text="t('book.name')"></span><strong x-text="patientName()"></strong></div>
+          <div class="sum-row"><span x-text="t('book.area')"></span><strong x-text="t('areas.' + booking.area)"></strong></div>
+          <div class="sum-row"><span x-text="t('book.shift')"></span><strong x-text="shiftLabel()"></strong></div>
+          <div class="sum-row"><span x-text="t('book.dates')"></span><strong class="tabular" x-text="dateRangeLabel()"></strong></div>
+          <div class="sum-row total"><span x-text="t('checkout.total')"></span><strong class="tabular" x-text="money(bookingEstimate().total)"></strong></div>
+          <p class="muted small" x-text="t('tier.' + bookingEstimate().tier) + ' · ' + money(bookingEstimate().rate) + ' / ' + t('common.perShift')"></p>
+        </div>
+      </aside>
     </section>
 
     <!-- ===== Review ===== -->
@@ -577,7 +684,7 @@
             </div>
           </div>
           <p class="warn-tag" x-show="!c.zones.includes(booking.area)" x-text="t('match.outside')"></p>
-          <p class="muted small" x-text="t('match.rating', { r: num(c.rating), n: num(c.shifts) }) + ' · ' + t('match.covers', { a: num(c.covers), b: num(booking.needs.length) })"></p>
+          <p class="muted small tabular" x-text="t('match.rating', { r: num(carerRating(c)), n: num(c.shifts) }) + ' · ' + t('match.covers', { a: num(c.covers), b: num(booking.needs.length) })"></p>
           <div class="carer-foot">
             <div class="price"><strong x-text="money(priceFor(c))"></strong> <small x-text="t('common.perShift')"></small></div>
             <button class="btn primary small" @click="openCarer(c)" x-text="t('match.view')"></button>
@@ -587,50 +694,66 @@
 
     </section>
 
-    <!-- ===== Carer profile ===== -->
-    <section x-show="starts('/family/carer')" class="screen">
+    <!-- ===== Carer profile (enriched with bio, languages, response time & live reviews) ===== -->
+    <section x-show="starts('/family/carer')" class="screen split-screen">
       <template x-if="starts('/family/carer') && carer()">
-        <div>
-          <button class="back" @click="go('/family/matches')">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
-            <span x-text="t('common.back')"></span>
-          </button>
-          <div class="profile-head">
-            <div class="avatar large" x-data="{ broken: false }">
-              <img x-show="carer().photo && !broken" :src="photoSrc(carer())" alt="" @error="broken = true">
-              <span x-show="!carer().photo || broken" x-text="initials(carer())"></span>
+        <div class="split-contents">
+          <div class="split-main">
+            <button class="back" @click="go('/family/matches')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span x-text="t('common.back')"></span>
+            </button>
+            <div class="profile-head">
+              <div class="avatar large" x-data="{ broken: false }">
+                <img x-show="carer().photo && !broken" :src="photoSrc(carer())" :alt="carer().name[lang]" @error="broken = true">
+                <span x-show="!carer().photo || broken" x-text="initials(carer())"></span>
+              </div>
+              <div>
+                <h1 x-text="carer().name[lang]"></h1>
+                <span class="tier" :class="carer().tier" x-text="t('tier.' + carer().tier)"></span>
+                <p class="muted small tabular" x-text="t('match.rating', { r: num(carerRating(carer())), n: num(carer().shifts) }) + ' · ' + t('home.responseAvg', { n: num(carer().responseMins || 15) })"></p>
+              </div>
             </div>
-            <div>
-              <h1 x-text="carer().name[lang]"></h1>
-              <span class="tier" :class="carer().tier" x-text="t('tier.' + carer().tier)"></span>
+
+            <div class="card cred">
+              <div class="cred-title">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <strong x-text="t('carer.verified')"></strong>
+              </div>
+              <p x-text="carer().degree[lang]"></p>
+              <div class="sum-row"><span x-text="t('carer.reg')"></span><strong class="tabular" x-text="carer().reg"></strong></div>
+              <div class="sum-row"><span x-text="t('carer.checked')"></span><strong x-text="date(carer().checked)"></strong></div>
+              <div class="sum-row" x-show="carer().languages"><span x-text="t('home.languages')"></span><strong x-text="(carer().languages[lang] || []).join(', ')"></strong></div>
+              <p class="muted small" x-text="carer().tier === 'rn' ? t('carer.exp', { n: num(carer().years) }) : t('carer.student')"></p>
             </div>
-          </div>
 
-          <div class="card cred">
-            <div class="cred-title">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              <strong x-text="t('carer.verified')"></strong>
+            <h2 class="section-title" x-text="t('home.about')"></h2>
+            <p class="bio-copy" x-text="carer().bio ? carer().bio[lang] : carer().degree[lang]"></p>
+            <p class="muted small" x-show="carer().hospital" x-text="carer().hospital[lang]"></p>
+
+            <h2 class="section-title" x-text="t('carer.skills')"></h2>
+            <div class="chips"><template x-for="s in carer().skills"><span class="chip" :class="{ rn: isClinical(s) }" x-text="t('needs.' + s)"></span></template></div>
+            <h2 class="section-title" x-text="t('carer.zones')"></h2>
+            <div class="chips"><template x-for="z in carer().zones"><span class="chip" x-text="t('areas.' + z)"></span></template></div>
+
+            <h2 class="section-title" x-text="t('home.reviewsTitle')"></h2>
+            <p class="muted small" x-show="reviewsFor(carer().id).length === 0" x-text="t('home.noReviews')"></p>
+            <template x-for="rev in reviewsFor(carer().id)" :key="rev.id">
+              <blockquote class="review">
+                <span class="rev-meta tabular" x-text="'★ ' + num(rev.rating) + ' · ' + rev.author[lang] + ' · ' + date(rev.date)"></span>
+                <p x-text="rev.text[lang]"></p>
+              </blockquote>
+            </template>
+          </div>
+          <aside class="split-side">
+            <div class="card sticky-summary">
+              <strong class="ss-title" x-text="t('home.summaryTitle')"></strong>
+              <div class="sum-row"><span x-text="t('book.shift')"></span><strong x-text="shiftLabel()"></strong></div>
+              <div class="sum-row"><span x-text="t('book.dates')"></span><strong class="tabular" x-text="dateRangeLabel()"></strong></div>
+              <div class="sum-row total"><span x-text="t('checkout.total')"></span><strong class="tabular" x-text="money(priceFor(carer()) * shiftCount())"></strong></div>
+              <button class="btn primary big" @click="bookCarer(carer())" x-text="t('carer.book', { name: carer().name[lang].split(' ')[0] })"></button>
             </div>
-            <p x-text="carer().degree[lang]"></p>
-            <div class="sum-row"><span x-text="t('carer.reg')"></span><strong x-text="carer().reg"></strong></div>
-            <div class="sum-row"><span x-text="t('carer.checked')"></span><strong x-text="date(carer().checked)"></strong></div>
-            <p class="muted small" x-text="carer().tier === 'rn' ? t('carer.exp', { n: num(carer().years) }) : t('carer.student')"></p>
-          </div>
-
-          <h2 class="section-title" x-text="t('carer.skills')"></h2>
-          <div class="chips"><template x-for="s in carer().skills"><span class="chip" :class="{ rn: isClinical(s) }" x-text="t('needs.' + s)"></span></template></div>
-          <h2 class="section-title" x-text="t('carer.zones')"></h2>
-          <div class="chips"><template x-for="z in carer().zones"><span class="chip" x-text="t('areas.' + z)"></span></template></div>
-
-          <h2 class="section-title" x-text="t('carer.reviews')"></h2>
-          <blockquote class="review" x-text="t('carer.review1')"></blockquote>
-          <blockquote class="review" x-text="t('carer.review2')"></blockquote>
-
-
-          <div class="sticky-cta">
-            <div class="price"><strong x-text="money(priceFor(carer()))"></strong> <small x-text="t('common.perShift')"></small></div>
-            <button class="btn primary" @click="bookCarer(carer())" x-text="t('carer.book', { name: carer().name[lang].split(' ')[0] })"></button>
-          </div>
+          </aside>
         </div>
       </template>
     </section>
@@ -752,7 +875,10 @@
           <ol class="steps-list">
             <template x-for="s in t('confirmed.next')"><li x-text="s.replace('{name}', selected().name[lang])"></li></template>
           </ol>
-          <button class="btn primary big" @click="go('/family/status')" x-text="t('confirmed.track')"></button>
+          <div class="btn-row">
+            <button class="btn ghost" @click="openReceipt()" x-text="t('home.viewReceipt')"></button>
+            <button class="btn primary" @click="go('/family/status')" x-text="t('confirmed.track')"></button>
+          </div>
         </div>
       </template>
     </section>
@@ -790,7 +916,10 @@
               <button class="btn ghost big" x-show="statusIdx >= 1" @click="go('/nurse')" x-text="t('status.toNurse')"></button>
             </div>
           </template>
-          <button class="btn text big" x-show="statusIdx === statuses.length - 1" @click="go('/family')" x-text="t('common.backHome')"></button>
+          <div class="btn-row" x-show="statusIdx === statuses.length - 1">
+            <button class="btn ghost" @click="openReceipt()" x-text="t('common.print')"></button>
+            <button class="btn primary" @click="go('/family')" x-text="t('common.backHome')"></button>
+          </div>
         </div>
       </template>
     </section>
@@ -1030,7 +1159,7 @@
     </section>
   </main>
 
-  <!-- ===== Footer ===== -->
+  <!-- ===== Footer (clean, subtle motto, NO BLC link) ===== -->
   <footer class="footer nb-footer">
     <div class="contact">
       <div class="contact-org">
@@ -1052,7 +1181,8 @@
     <div class="footer-links">
       <template x-for="k in policyKeys"><button @click="policy = k" x-text="t('policy.' + k + '.title')"></button></template>
     </div>
-    <p class="muted small" x-text="t('footer.line')"></p>
+    <p class="footer-motto" x-text="t('land.motto')"></p>
+    <p class="muted small" x-text="t('common.footerSample')"></p>
   </footer>
 
   <!-- ===== Menu drawer ===== -->
@@ -1060,27 +1190,118 @@
     <nav class="drawer">
       <div class="drawer-head"><strong x-text="t('menu.title')"></strong>
         <button class="icon-btn" @click="menuOpen = false" :aria-label="t('common.close')">✕</button></div>
-      <button class="drawer-item" @click="go('/family')"><span x-text="t('menu.family')"></span></button>
+      <button class="drawer-item" @click="go('/family')"><span x-text="t('menu.family')"></span><small class="tabular" x-show="activeBookingCount() > 0" x-text="num(activeBookingCount())"></small></button>
+      <button class="drawer-item" @click="resetMatchState(); go('/family/book/1')"><span x-text="t('menu.findCare')"></span></button>
       <button class="drawer-item" @click="go('/nurse')"><span x-text="t('menu.nurse')"></span></button>
-      <button class="drawer-item" @click="go('/ops')"><span x-text="t('menu.ops')"></span><small x-text="t('menu.soon')"></small></button>
       <hr>
       <button class="drawer-item" @click="toggleLang()"><span x-text="t('menu.lang')"></span><small x-text="lang === 'en' ? 'বাংলা' : 'English'"></small></button>
+      <button class="drawer-item" @click="exportData()"><span x-text="t('menu.exportData')"></span></button>
       <button class="drawer-item danger" @click="resetDemo()"><span x-text="t('menu.reset')"></span></button>
     </nav>
   </div>
 
-  <!-- ===== Resume prompt ===== -->
-  <div class="overlay center" x-show="resumeOpen" x-transition.opacity>
+  <!-- ===== Add / Edit Saved Patient modal ===== -->
+  <div class="overlay center" x-show="patientModalOpen" x-transition.opacity @click.self="patientModalOpen = false">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <h2 x-text="t('resume.title')"></h2>
+        <h2 x-text="patientForm.id ? t('home.editPatient') : t('home.addPatient')"></h2>
+        <button type="button" class="icon-btn" @click="patientModalOpen = false" :aria-label="t('common.close')"><span class="msr">close</span></button>
       </div>
-      <p x-text="t('resume.body')"></p>
-      <div class="btn-row">
-        <button class="btn ghost" @click="resetDemo()" x-text="t('common.startOver')"></button>
-        <button class="btn primary" @click="resume()" x-text="t('common.continue')"></button>
+      <div class="form">
+        <label class="field"><span x-text="t('book.name')"></span><input type="text" x-model="patientForm.name" :placeholder="t('persona.patient')"></label>
+        <div class="row2">
+          <label class="field"><span x-text="t('book.age')"></span><input type="number" min="0" max="130" x-model.number="patientForm.age"></label>
+          <label class="field"><span x-text="t('book.relation')"></span>
+            <select x-model="patientForm.relation">
+              <template x-for="r in ['mother','father','child','spouse','other']"><option :value="r" x-text="t('relations.' + r)"></option></template>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span x-text="t('book.area')"></span>
+          <select x-model="patientForm.area">
+            <template x-for="a in data.areas"><option :value="a" x-text="t('areas.' + a)"></option></template>
+          </select>
+        </label>
+        <label class="field"><span x-text="t('book.address')"></span><input type="text" x-model="patientForm.address" :placeholder="t('persona.address')"></label>
+        <label class="field"><span x-text="t('home.patientNotes')"></span><input type="text" x-model="patientForm.notes" :placeholder="t('home.patientNotesPh')"></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" @click="patientModalOpen = false" x-text="t('common.cancel')"></button>
+        <button type="button" class="btn primary" @click="savePatient()" x-text="t('home.savePatient')"></button>
       </div>
     </div>
+  </div>
+
+  <!-- ===== Review modal ===== -->
+  <div class="overlay center" x-show="reviewModalBooking" x-transition.opacity @click.self="reviewModalBooking = null">
+    <template x-if="reviewModalBooking">
+      <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <h2 x-text="t('home.leaveReview')"></h2>
+          <button type="button" class="icon-btn" @click="reviewModalBooking = null" :aria-label="t('common.close')"><span class="msr">close</span></button>
+        </div>
+        <p class="muted small" x-text="carer(reviewModalBooking.carerId).name[lang] + ' · ' + reviewModalBooking.id"></p>
+        <div class="star-picker" role="group">
+          <template x-for="s in [1,2,3,4,5]" :key="s">
+            <button type="button" :class="{ on: s <= reviewForm.rating }" @click="reviewForm.rating = s">★</button>
+          </template>
+        </div>
+        <label class="field spaced"><span x-text="t('home.writeReview')"></span>
+          <textarea rows="3" x-model="reviewForm.text" :placeholder="t('home.reviewPh')"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" @click="reviewModalBooking = null" x-text="t('common.cancel')"></button>
+          <button type="button" class="btn primary" @click="submitReview()" x-text="t('home.submitReview')"></button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- ===== Printable Care Receipt modal ===== -->
+  <div class="overlay center receipt-overlay" x-show="receiptBooking" x-transition.opacity @click.self="receiptBooking = null">
+    <template x-if="receiptBooking">
+      <div class="modal receipt-modal" role="dialog" aria-modal="true">
+        <div class="modal-head no-print">
+          <strong x-text="t('home.receiptTitle')"></strong>
+          <button type="button" class="icon-btn" @click="receiptBooking = null" :aria-label="t('common.close')"><span class="msr">close</span></button>
+        </div>
+        <div class="receipt-sheet">
+          <div class="rc-brand">
+            <img src="assets/dnc-logo.png" alt="Daffodil Nursing College">
+            <div>
+              <strong>DNC Care</strong>
+              <span>Daffodil Nursing College · Uttara, Dhaka</span>
+            </div>
+            <div class="rc-ref tabular">
+              <small x-text="t('home.bookingRef')"></small>
+              <strong x-text="receiptBooking.id"></strong>
+            </div>
+          </div>
+          <div class="rc-rows">
+            <div class="sum-row"><span x-text="t('home.issued')"></span><strong x-text="date(receiptBooking.createdAt)"></strong></div>
+            <div class="sum-row"><span x-text="t('checkout.patient')"></span><strong x-text="receiptBooking.patientName"></strong></div>
+            <div class="sum-row"><span x-text="t('checkout.address')"></span><strong x-text="receiptBooking.address"></strong></div>
+            <div class="sum-row"><span x-text="t('checkout.carer')"></span><strong x-text="carer(receiptBooking.carerId).name[lang] + ' · ' + carer(receiptBooking.carerId).reg"></strong></div>
+            <div class="sum-row"><span x-text="t('book.dates')"></span><strong x-text="receiptBooking.dateRangeLabel"></strong></div>
+            <div class="sum-row"><span x-text="t('book.shift')"></span><strong x-text="receiptBooking.shiftLabel"></strong></div>
+            <div class="sum-row"><span x-text="t('home.paymentMode')"></span><strong x-text="receiptBooking.payMode === 'platform' ? t('checkout.methods.' + receiptBooking.payMethod) : t('checkout.direct')"></strong></div>
+            <div class="sum-row total"><span x-text="t('checkout.total')"></span><strong class="tabular" x-text="money(receiptBooking.total)"></strong></div>
+          </div>
+          <template x-if="receiptBooking.careLog">
+            <div class="rc-vitals">
+              <strong x-text="t('home.vitalsTitle')"></strong>
+              <p class="tabular" x-text="t('nurse.bp') + ': ' + (receiptBooking.careLog.bp || '130/85') + ' · ' + t('nurse.sugar') + ': ' + (receiptBooking.careLog.sugar || '7.2') + ' · ' + t('nurse.temp') + ': ' + (receiptBooking.careLog.temp || '98.6°F')"></p>
+              <p class="muted small" x-show="receiptBooking.careLog.notes" x-text="receiptBooking.careLog.notes"></p>
+            </div>
+          </template>
+          <p class="rc-foot" x-text="t('land.motto') + ' · dnc.edu.bd'"></p>
+        </div>
+        <div class="modal-actions no-print">
+          <button type="button" class="btn ghost" @click="receiptBooking = null" x-text="t('common.close')"></button>
+          <button type="button" class="btn primary" @click="printReceipt()"><span class="msr sm">print</span><span x-text="t('common.print')"></span></button>
+        </div>
+      </div>
+    </template>
   </div>
 
   <!-- ===== Deposit unlock ===== -->

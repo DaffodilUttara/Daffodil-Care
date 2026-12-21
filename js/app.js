@@ -1,8 +1,8 @@
-// DNC Care demo: one Alpine component drives every screen.
-const STORE_KEY = "dnccare-demo-v1";
+// DNC Care — static client-side app with versioned localStorage persistence.
+// Works seamlessly on GitHub Pages and Cloudflare Pages with zero backend required.
+const STORE_KEY = "dnccare-db-v2";
 let lastCarer = null;
 
-// Local dates (not UTC), so "today" is right in Dhaka at any hour
 function localISO(d) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
@@ -13,19 +13,58 @@ function addDaysISO(iso, n) {
 function tomorrowISO() { return addDaysISO(localISO(new Date()), 1); }
 function toMinutes(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
 
-// Fixed start/end for preset shifts; visit and custom use the times the family picks
 const SHIFT_TIMES = { day: ["08:00", "20:00"], night: ["20:00", "08:00"], full: ["08:00", "08:00"] };
+const HOME = [23.8706, 90.3989];
+const ROUTE = [[23.8612, 90.4006], [23.8634, 90.4003], [23.8659, 90.3999], [23.8683, 90.3994], HOME];
+const CARER_AT = [ROUTE[0], ROUTE[2], HOME, HOME, HOME];
+let liveMap = null, carerMarker = null;
+let shiftTimer = null, holdTimer = null, countTimer = null;
+const CHECK_SECONDS = 3600;
+const STATUSES = ["confirmed", "onway", "arrived", "inprogress", "finished"];
+
+function seedPatients() {
+  return [
+    {
+      id: "p-seed-1",
+      name: "Rahima Khatun",
+      relation: "mother",
+      age: 72,
+      special: false,
+      area: "uttara",
+      address: "House 12, Road 5, Uttara Sector 6",
+      notes: "Post-knee surgery recovery; prefers morning vitals check."
+    }
+  ];
+}
+
+function freshDraft() {
+  return {
+    patientId: "p-seed-1",
+    patient: "Rahima Khatun",
+    relation: "mother",
+    age: 72,
+    special: false,
+    address: "House 12, Road 5, Uttara Sector 6",
+    needs: ["postop", "mobility"],
+    date: tomorrowISO(),
+    endDate: addDaysISO(tomorrowISO(), 4),
+    shift: "day",
+    start: "10:00",
+    end: "16:00",
+    area: "uttara",
+    gender: "any",
+    womanPresent: false
+  };
+}
 
 function freshState() {
   return {
     route: "/",
-    booking: {
-      patient: "", relation: "mother", age: 72, special: false, address: "",
-      needs: ["postop", "mobility"],
-      date: tomorrowISO(), endDate: addDaysISO(tomorrowISO(), 4),
-      shift: "day", start: "10:00", end: "16:00",
-      area: "uttara", gender: "any", womanPresent: false
-    },
+    booking: freshDraft(),
+    patients: seedPatients(),
+    bookings: [],
+    reviews: [],
+    activeBookingId: null,
     unlocked: false,
     kyc: { phone: false, nid: false, card: false, face: false },
     payMode: "platform",
@@ -43,51 +82,24 @@ function freshState() {
   };
 }
 
-const GUIDE = {
-  "/family": ["home", 2],
-  "/family/book": ["book", 2],
-  "/family/review": ["review", 2],
-  "/family/matches": ["matches", 3],
-  "/family/carer": ["carer", 3],
-  "/family/kyc": ["kyc", 4],
-  "/family/checkout": ["checkout", 4],
-  "/family/confirmed": ["confirmed", 4],
-  "/family/status": ["status", 5],
-  "/nurse": ["nurse", 5],
-  "/nurse/selfie": ["selfie", 5],
-  "/nurse/arrive": ["arrive", 5],
-  "/nurse/shift": ["shift", 6],
-  "/nurse/escalation": ["escalation", 6],
-  "/nurse/sos": ["sos", 6],
-  "/nurse/leave": ["leave", 6],
-  "/nurse/log": ["log", 7],
-  "/nurse/done": ["done", 7],
-  "/ops": ["ops", 8]
-};
-
-// Sample route in Uttara: carer travels to the patient's home in Sector 6
-const HOME = [23.8706, 90.3989];
-const ROUTE = [[23.8612, 90.4006], [23.8634, 90.4003], [23.8659, 90.3999], [23.8683, 90.3994], HOME];
-const CARER_AT = [ROUTE[0], ROUTE[2], HOME, HOME, HOME];
-let liveMap = null, carerMarker = null;
-let shiftTimer = null, holdTimer = null, countTimer = null;
-const CHECK_SECONDS = 3600;
-
-const STATUSES = ["confirmed", "onway", "arrived", "inprogress", "finished"];
-
 document.addEventListener("alpine:init", () => {
   Alpine.data("app", () => ({
     lang: "en",
     menuOpen: false,
-    resumeOpen: false,
     unlockOpen: false,
     policy: null,
+    receiptBooking: null,
+    patientModalOpen: false,
+    patientForm: { id: null, name: "", relation: "mother", age: 70, special: false, area: "uttara", address: "", notes: "" },
+    reviewModalBooking: null,
+    reviewForm: { rating: 5, text: "" },
     error: "",
-    savedRoute: null,
     heroTab: "shift",
     howStep: 0,
     estTier: "rn",
     estArea: "uttara",
+    careQuery: "",
+    faqQuery: "",
     matchFilter: "all",
     matchSort: "best",
     toast: "",
@@ -115,6 +127,93 @@ document.addEventListener("alpine:init", () => {
     ],
     policyKeys: ["terms", "privacy", "disclaimer", "refund", "safety", "conduct", "consent"],
 
+    // ---------- Lifecycle ----------
+    init() {
+      this.loadStore();
+      this.route = location.hash.slice(1) || "/";
+      if (this.starts("/nurse")) this.ensureNurseBooking();
+      if (this.is("/nurse/shift")) this.startShiftTimer();
+      window.addEventListener("hashchange", () => this.onHash());
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          this.policy = null;
+          this.menuOpen = false;
+          this.unlockOpen = false;
+          this.receiptBooking = null;
+          this.patientModalOpen = false;
+          this.reviewModalBooking = null;
+          this.nurse.checkOpen = false;
+        }
+      });
+      document.documentElement.lang = this.lang;
+      this.$nextTick(() => this.initMotion());
+    },
+    loadStore() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { saved = null; }
+      if (!saved || typeof saved !== "object") return;
+      this.lang = saved.lang === "bn" ? "bn" : "en";
+      const st = saved.state || {};
+      const base = freshState();
+      Object.keys(base).forEach((k) => {
+        if (st[k] !== undefined && st[k] !== null) this[k] = st[k];
+      });
+      if (!Array.isArray(this.patients) || !this.patients.length) this.patients = seedPatients();
+      if (!Array.isArray(this.bookings)) this.bookings = [];
+      if (!Array.isArray(this.reviews)) this.reviews = [];
+    },
+    snapshot() {
+      const s = {};
+      Object.keys(freshState()).forEach((k) => {
+        if (k === "route") return;
+        s[k] = JSON.parse(JSON.stringify(this[k]));
+      });
+      return s;
+    },
+    save() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          version: 2,
+          updatedAt: new Date().toISOString(),
+          lang: this.lang,
+          state: this.snapshot()
+        }));
+      } catch (e) { /* storage disabled */ }
+    },
+    exportData() {
+      const payload = JSON.stringify({
+        app: "DNC Care",
+        exportedAt: new Date().toISOString(),
+        lang: this.lang,
+        patients: this.patients,
+        bookings: this.bookings,
+        reviews: this.reviews,
+        kyc: this.kyc,
+        unlocked: this.unlocked
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dnc-care-backup-" + localISO(new Date()) + ".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      this.menuOpen = false;
+      this.showToast(this.t("home.exportOk"));
+    },
+    resetDemo() {
+      if (!window.confirm(this.t("home.resetConfirm"))) return;
+      Object.assign(this, freshState());
+      this.menuOpen = false;
+      this.unlockOpen = false;
+      this.receiptBooking = null;
+      this.patientModalOpen = false;
+      this.reviewModalBooking = null;
+      try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+      this.go("/");
+    },
+
+    // ---------- Motion & Utilities ----------
     scrollToSection(id) {
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -130,32 +229,23 @@ document.addEventListener("alpine:init", () => {
     animateSwap(selector) {
       if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const el = document.querySelector(selector);
-      if (el) window.gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", clearProps: "transform" });
+      if (el) window.gsap.fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out", clearProps: "transform" });
     },
     initMotion() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const run = () => {
-        if (!window.gsap) return;
+        if (!window.gsap || !window.ScrollTrigger) return;
         const g = window.gsap;
-        if (window.ScrollTrigger) g.registerPlugin(window.ScrollTrigger);
-        if (this.is("/")) {
-          g.from(".nb-hero-head > *", { opacity: 0, y: 16, duration: 0.55, stagger: 0.06, ease: "power2.out", clearProps: "all" });
-          g.from(".hero-stage-shell", { opacity: 0, y: 22, scale: 0.98, duration: 0.65, delay: 0.12, ease: "power3.out", clearProps: "all" });
-          g.to(".hero-float-card.a", { y: -8, duration: 2.8, repeat: -1, yoyo: true, ease: "sine.inOut" });
-          g.to(".hero-float-card.b", { y: 8, duration: 3.2, repeat: -1, yoyo: true, ease: "sine.inOut" });
-          g.to(".hero-orb.one", { x: 18, y: -14, duration: 7, repeat: -1, yoyo: true, ease: "sine.inOut" });
-          g.to(".hero-orb.two", { x: -16, y: 16, duration: 8, repeat: -1, yoyo: true, ease: "sine.inOut" });
-          if (window.ScrollTrigger) {
-            document.querySelectorAll(".nb-reveal").forEach((el) => {
-              g.from(el, {
-                opacity: 0, y: 22, duration: 0.55, ease: "power2.out", clearProps: "all",
-                scrollTrigger: { trigger: el, start: "top 86%", once: true }
-              });
-            });
-          }
-        }
+        g.registerPlugin(window.ScrollTrigger);
+        if (!this.is("/")) return;
+        document.querySelectorAll(".nb-reveal").forEach((el) => {
+          g.from(el, {
+            opacity: 0, y: 16, duration: 0.45, ease: "power2.out", clearProps: "all",
+            scrollTrigger: { trigger: el, start: "top 90%", once: true }
+          });
+        });
       };
-      if (window.gsap) run();
+      if (window.gsap && window.ScrollTrigger) run();
       else window.addEventListener("load", run, { once: true });
     },
     showToast(msg) {
@@ -166,9 +256,7 @@ document.addEventListener("alpine:init", () => {
     copyText(val, label) {
       const done = () => this.showToast((label || this.t("common.copied")) + " · " + val);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(String(val)).then(done).catch(() => {
-          this.fallbackCopy(val); done();
-        });
+        navigator.clipboard.writeText(String(val)).then(done).catch(() => { this.fallbackCopy(val); done(); });
       } else { this.fallbackCopy(val); done(); }
     },
     fallbackCopy(val) {
@@ -181,38 +269,7 @@ document.addEventListener("alpine:init", () => {
     },
     callFamily() { this.showToast(this.t("nurse.callToast")); },
 
-    init() {
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { saved = null; }
-      if (saved) {
-        this.lang = saved.lang || "en";
-        if (saved.route && saved.route !== "/") {
-          Object.assign(this, saved.state);
-          this.savedRoute = saved.route;
-          this.resumeOpen = true;
-          this.route = "/";
-          history.replaceState(null, "", "#/");
-        }
-      }
-      if (!this.resumeOpen) {
-        this.route = location.hash.slice(1) || "/";
-        if (this.starts("/nurse")) this.ensureNurseBooking();
-        if (this.is("/nurse/shift")) this.startShiftTimer();
-      }
-      window.addEventListener("hashchange", () => this.onHash());
-      window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          this.policy = null;
-          this.menuOpen = false;
-          this.unlockOpen = false;
-          this.nurse.checkOpen = false;
-        }
-      });
-      document.documentElement.lang = this.lang;
-      this.$nextTick(() => this.initMotion());
-    },
-
-    // ---------- text, numbers, dates ----------
+    // ---------- i18n, Formatting & Routing ----------
     t(key, vars = {}) {
       const look = (dict) => key.split(".").reduce((o, k) => (o == null ? undefined : o[k]), dict);
       let s = look(window.I18N[this.lang]);
@@ -222,10 +279,10 @@ document.addEventListener("alpine:init", () => {
       return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : ""));
     },
     num(n) { return Number(n).toLocaleString(this.lang === "bn" ? "bn-BD" : "en-IN"); },
-    // Plain digits with no grouping, for ages, PINs and IDs
     digits(n) { return Number(n).toLocaleString(this.lang === "bn" ? "bn-BD" : "en-US", { useGrouping: false }); },
     money(n) { return "৳" + this.num(n); },
     date(iso) {
+      if (!iso) return "";
       return new Date(iso + "T00:00:00").toLocaleDateString(this.lang === "bn" ? "bn-BD" : "en-GB",
         { weekday: "short", day: "numeric", month: "short" });
     },
@@ -234,8 +291,6 @@ document.addEventListener("alpine:init", () => {
       document.documentElement.lang = this.lang;
       this.save();
     },
-
-    // ---------- routing ----------
     go(path) {
       this.error = "";
       if (location.hash === "#" + path) this.onHash();
@@ -253,44 +308,77 @@ document.addEventListener("alpine:init", () => {
     starts(p) { return this.route === p || this.route.startsWith(p + "/"); },
     param() { return this.route.split("/").pop(); },
     bookStep() { return Number(this.route.split("/")[3] || 1); },
-    guideEntry() {
-      const keys = Object.keys(GUIDE).sort((a, b) => b.length - a.length);
-      const k = keys.find((p) => this.starts(p));
-      return k ? GUIDE[k] : null;
+
+    // ---------- Landing Filtering / Search ----------
+    filteredCats() {
+      const q = this.careQuery.trim().toLowerCase();
+      if (!q) return this.cats;
+      return this.cats.filter((c) => {
+        const en = String(window.I18N.en.needs[c.id] || "").toLowerCase();
+        const bn = String(window.I18N.bn.needs[c.id] || "").toLowerCase();
+        return en.includes(q) || bn.includes(q) || c.id.includes(q);
+      });
+    },
+    filteredFaq() {
+      const list = this.t("land.faq") || [];
+      const q = this.faqQuery.trim().toLowerCase();
+      if (!q) return list;
+      return list.filter((item) =>
+        String(item[0]).toLowerCase().includes(q) || String(item[1]).toLowerCase().includes(q)
+      );
+    },
+    showPriceFaq() {
+      const q = this.faqQuery.trim().toLowerCase();
+      if (!q) return true;
+      return ["cost", "price", "fee", "rate", "membership", "খরচ", "দাম", "ফি", "সদস্য"].some((k) => q.includes(k));
     },
 
-    // ---------- saving ----------
-    snapshot() {
-      const s = {};
-      Object.keys(freshState()).forEach((k) => { s[k] = JSON.parse(JSON.stringify(this[k])); });
-      return s;
+    // ---------- Saved Patients (CRUD persisted in localStorage) ----------
+    openAddPatient() {
+      this.patientForm = { id: null, name: "", relation: "mother", age: 68, special: false, area: "uttara", address: "", notes: "" };
+      this.patientModalOpen = true;
     },
-    save() {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify({ lang: this.lang, route: this.route, state: this.snapshot() }));
-      } catch (e) { /* storage may be blocked; the demo still works */ }
+    openEditPatient(p) {
+      this.patientForm = { ...p };
+      this.patientModalOpen = true;
     },
-    resume() {
-      this.resumeOpen = false;
-      this.go(this.savedRoute || "/family");
+    savePatient() {
+      const f = this.patientForm;
+      const age = Number(f.age);
+      if (!f.name.trim() || !Number.isInteger(age) || age < 0 || age > 130) {
+        this.showToast(this.t("book.errAge")); return;
+      }
+      if (f.id) {
+        const idx = this.patients.findIndex((x) => x.id === f.id);
+        if (idx >= 0) this.patients[idx] = { ...f, name: f.name.trim(), age };
+      } else {
+        this.patients.unshift({ ...f, id: "p-" + Date.now(), name: f.name.trim(), age });
+      }
+      this.patientModalOpen = false;
+      this.save();
+      this.showToast(this.t("home.savePatient"));
     },
-    resetDemo() {
-      Object.assign(this, freshState());
-      this.resumeOpen = false;
-      this.menuOpen = false;
-      this.unlockOpen = false;
-      try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
-      this.go("/");
+    deletePatient(id) {
+      if (this.patients.length <= 1) return;
+      this.patients = this.patients.filter((p) => p.id !== id);
+      this.save();
+    },
+    bookForPatient(p) {
+      Object.assign(this.booking, {
+        patientId: p.id, patient: p.name, relation: p.relation, age: p.age,
+        special: !!p.special, area: p.area || "uttara", address: p.address || ""
+      });
+      this.resetMatchState();
+      this.go("/family/book/2");
     },
 
-    // ---------- booking ----------
+    // ---------- Booking & Schedule ----------
     patientName() { return this.booking.patient || this.t("persona.patient"); },
     patientAddress() { return this.booking.address || this.t("persona.address"); },
     validAge() {
       const a = this.booking.age;
       return Number.isInteger(a) && a >= 0 && a <= 130;
     },
-    // Under 18, or marked as needing child-style care (e.g. autism)
     isChild() { return this.validAge() && this.booking.age < 18; },
     hasNeed(id) { return this.booking.needs.includes(id); },
     toggleNeed(id) {
@@ -301,7 +389,6 @@ document.addEventListener("alpine:init", () => {
     },
     isClinical(id) { return this.data.needs.find((n) => n.id === id).clinical; },
     clinical() { return this.booking.needs.some((id) => this.isClinical(id)); },
-    // ---------- schedule ----------
     todayISO() { return localISO(new Date()); },
     times() {
       const b = this.booking;
@@ -318,7 +405,6 @@ document.addEventListener("alpine:init", () => {
       if (d <= 0) d += 24 * 60;
       return d / 60;
     },
-    // Hours of the shift that fall between 8 PM and 8 AM (counted in half hours)
     nightHours() {
       if (this.booking.shift === "visit") return 0;
       const start = toMinutes(this.times()[0]);
@@ -331,8 +417,10 @@ document.addEventListener("alpine:init", () => {
     },
     nightish() { return this.nightHours() > 0; },
     daysCount() {
-      const [a, b] = [this.booking.date, this.booking.endDate].map((iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); });
-      return Math.round((b - a) / 86400000) + 1;
+      const [a, b] = [this.booking.date, this.booking.endDate].map((iso) => {
+        const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d);
+      });
+      return Math.max(1, Math.round((b - a) / 86400000) + 1);
     },
     scheduleError() {
       const b = this.booking;
@@ -372,7 +460,7 @@ document.addEventListener("alpine:init", () => {
         needs: [...p.needs], shift: p.shift,
         date: tomorrowISO(), endDate: addDaysISO(tomorrowISO(), p.repeat - 1),
         gender: p.gender, relation: p.relation, age: p.age, special: p.special, womanPresent: false,
-        patient: p.name === "patient" ? "" : this.t("persona." + p.name)
+        patient: p.name === "patient" ? (this.patients[0]?.name || "") : this.t("persona." + p.name)
       });
       this.resetMatchState();
       this.go("/family/review");
@@ -384,6 +472,7 @@ document.addEventListener("alpine:init", () => {
       if (s === 2 && this.booking.needs.length === 0) { this.error = this.t("book.errNeeds"); return; }
       if (s === 3) { const e = this.scheduleError(); if (e) { this.error = this.t("book." + e); return; } }
       this.resetMatchState();
+      this.save();
       this.go(s < 4 ? "/family/book/" + (s + 1) : "/family/review");
     },
     resetMatchState() {
@@ -400,12 +489,23 @@ document.addEventListener("alpine:init", () => {
       return { tier, rate, total: rate * this.daysCount() };
     },
 
-    // ---------- matching ----------
+    // ---------- Matching, Carers & Combined Reviews ----------
     priceFor(c) {
       const p = this.data.prices[c.tier], b = this.booking;
       if (b.shift !== "custom") return p[b.shift];
       const night = this.nightHours(), day = this.shiftHours() - night;
       return Math.round((day * p.day + night * p.night) / 12);
+    },
+    reviewsFor(carerId) {
+      const userR = (this.reviews || []).filter((r) => r.carerId === carerId);
+      const seedR = (this.data.seedReviews || []).filter((r) => r.carerId === carerId);
+      return [...userR, ...seedR];
+    },
+    carerRating(c) {
+      const userR = (this.reviews || []).filter((r) => r.carerId === c.id);
+      if (!userR.length) return c.rating;
+      const sum = userR.reduce((acc, r) => acc + Number(r.rating), 0) + c.rating * 5;
+      return Math.round((sum / (userR.length + 5)) * 10) / 10;
     },
     matches() {
       const b = this.booking;
@@ -419,10 +519,8 @@ document.addEventListener("alpine:init", () => {
         .filter((c) => this.priceFor(c) !== undefined)
         .map((c) => ({ ...c, covers: b.needs.filter((n) => c.skills.includes(n)).length }))
         .filter((c) => c.covers > 0)
-        .sort((a, z) => z.covers - a.covers || z.rating - a.rating);
+        .sort((a, z) => z.covers - a.covers || this.carerRating(z) - this.carerRating(a));
     },
-    // Always show someone: if nothing fits every choice, fall back to the closest carers.
-    // Medical tasks still go to RNs only.
     relaxed() {
       const b = this.booking;
       const needClinical = this.clinical() || b.shift === "visit";
@@ -431,7 +529,7 @@ document.addEventListener("alpine:init", () => {
         .filter((c) => !(this.nightish() && !b.womanPresent && c.gender === "F"))
         .filter((c) => this.priceFor(c) !== undefined)
         .map((c) => ({ ...c, covers: b.needs.filter((n) => c.skills.includes(n)).length }))
-        .sort((a, z) => z.covers - a.covers || (z.zones.includes(b.area) - a.zones.includes(b.area)) || z.rating - a.rating)
+        .sort((a, z) => z.covers - a.covers || (z.zones.includes(b.area) - a.zones.includes(b.area)) || this.carerRating(z) - this.carerRating(a))
         .slice(0, 3);
     },
     shown() { const m = this.matches(); return m.length ? m : this.relaxed(); },
@@ -441,8 +539,8 @@ document.addEventListener("alpine:init", () => {
         const sub = list.filter((c) => c.tier === this.matchFilter);
         if (sub.length) list = sub;
       }
-      if (this.matchSort === "price") list.sort((a, z) => this.priceFor(a) - this.priceFor(z) || z.rating - a.rating);
-      else if (this.matchSort === "rating") list.sort((a, z) => z.rating - a.rating || z.shifts - a.shifts);
+      if (this.matchSort === "price") list.sort((a, z) => this.priceFor(a) - this.priceFor(z) || this.carerRating(z) - this.carerRating(a));
+      else if (this.matchSort === "rating") list.sort((a, z) => this.carerRating(z) - this.carerRating(a) || z.shifts - a.shifts);
       return list;
     },
     filterEmpty() {
@@ -462,7 +560,6 @@ document.addEventListener("alpine:init", () => {
       if (!this.unlocked) { this.unlockOpen = true; return; }
       this.go("/family/carer/" + c.id);
     },
-    // Falls back to the last carer shown, so bindings never see undefined while a screen closes.
     carer(id) {
       const found = this.data.carers.find((c) => c.id === (id || this.param()));
       if (found) lastCarer = found;
@@ -472,12 +569,11 @@ document.addEventListener("alpine:init", () => {
     initials(c) { return c.name.en.split(" ").map((w) => w[0]).join(""); },
     photoSrc(c) { return c.photo ? encodeURI(c.photo) : ""; },
 
-    // ---------- KYC and checkout ----------
+    // ---------- Booking Ledger, KYC, Checkout & Receipts ----------
     bookCarer(c) {
       this.selectedId = c.id;
       this.go(this.kycNeeded() ? "/family/kyc" : "/family/checkout");
     },
-    // KYC is done once per account: mobile, NID number, NID card photos, live face check
     kycNeeded() { return this.kycSteps.some((k) => !this.kyc[k.id]); },
     useSampleKyc() {
       this.kycSteps.forEach((k) => { this.kyc[k.id] = true; });
@@ -488,19 +584,137 @@ document.addEventListener("alpine:init", () => {
     total() { return this.subtotal(); },
     confirmBooking() {
       if (this.clinical() && !this.rxAttached) { this.error = this.t("checkout.needRx"); return; }
-      this.confirmed = {
-        pin: String(1000 + Math.floor(Math.random() * 9000)),
-        id: "DC-" + String(Date.now()).slice(-6)
+      const c = this.selected();
+      const id = "DC-" + String(Date.now()).slice(-6);
+      const pin = String(1000 + Math.floor(Math.random() * 9000));
+      const record = {
+        id,
+        pin,
+        createdAt: localISO(new Date()),
+        carerId: c.id,
+        patientName: this.patientName(),
+        address: this.patientAddress(),
+        area: this.booking.area,
+        needs: [...this.booking.needs],
+        date: this.booking.date,
+        endDate: this.booking.endDate,
+        days: this.shiftCount(),
+        shift: this.booking.shift,
+        shiftLabel: this.shiftLabel(),
+        dateRangeLabel: this.dateRangeLabel(),
+        rate: this.priceFor(c),
+        total: this.total(),
+        payMode: this.payMode,
+        payMethod: this.payMethod,
+        rxAttached: this.rxAttached,
+        statusIdx: 0,
+        cancelled: false,
+        reviewed: false,
+        careLog: null
       };
+      this.bookings.unshift(record);
+      this.activeBookingId = id;
+      this.confirmed = { pin, id };
       this.statusIdx = 0;
+      this.nurse.started = false;
+      this.nurse.accepted = false;
+      this.nurse.pinInput = "";
+      this.nurse.tasks = [];
+      this.careLog = { bp: "", sugar: "", temp: "", meds: "", notes: "", sent: false };
+      this.save();
       this.go("/family/confirmed");
+    },
+    activeBooking() {
+      if (this.activeBookingId) {
+        const hit = this.bookings.find((b) => b.id === this.activeBookingId);
+        if (hit) return hit;
+      }
+      return this.bookings[0] || null;
+    },
+    syncActiveStatus(idx) {
+      const b = this.activeBooking();
+      if (b) { b.statusIdx = idx; this.save(); }
+    },
+    openBookingTrack(b) {
+      this.activeBookingId = b.id;
+      this.selectedId = b.carerId;
+      this.confirmed = { id: b.id, pin: b.pin };
+      this.statusIdx = b.statusIdx || 0;
+      if (b.careLog) this.careLog = { ...b.careLog };
+      this.go("/family/status");
+    },
+    cancelBookingRecord(b) {
+      b.cancelled = true;
+      this.save();
+      this.showToast(this.t("home.cancelled") + " · " + b.id);
+    },
+    rebookRecord(b) {
+      Object.assign(this.booking, {
+        patient: b.patientName,
+        address: b.address,
+        area: b.area,
+        needs: [...b.needs],
+        shift: b.shift,
+        date: tomorrowISO(),
+        endDate: addDaysISO(tomorrowISO(), Math.max(0, (b.days || 1) - 1))
+      });
+      this.resetMatchState();
+      this.go("/family/review");
+    },
+    openReceipt(b) {
+      if (b) this.receiptBooking = b;
+      else if (this.activeBooking()) this.receiptBooking = this.activeBooking();
+      else {
+        const c = this.selected();
+        this.receiptBooking = {
+          id: this.confirmed?.id || "DC-PREVIEW",
+          pin: this.confirmed?.pin || "2580",
+          createdAt: localISO(new Date()),
+          carerId: c.id,
+          patientName: this.patientName(),
+          address: this.patientAddress(),
+          needs: [...this.booking.needs],
+          dateRangeLabel: this.dateRangeLabel(),
+          shiftLabel: this.shiftLabel(),
+          days: this.shiftCount(),
+          rate: this.priceFor(c),
+          total: this.total(),
+          payMode: this.payMode,
+          payMethod: this.payMethod,
+          careLog: this.careLog.sent ? { ...this.careLog } : null
+        };
+      }
+    },
+    printReceipt() { window.print(); },
+    openReviewModal(b) {
+      this.reviewModalBooking = b;
+      this.reviewForm = { rating: 5, text: "" };
+    },
+    submitReview() {
+      const b = this.reviewModalBooking;
+      if (!b || !this.reviewForm.text.trim()) return;
+      this.reviews.unshift({
+        id: "ur-" + Date.now(),
+        carerId: b.carerId,
+        bookingId: b.id,
+        rating: Number(this.reviewForm.rating),
+        date: localISO(new Date()),
+        author: { en: b.patientName + " · " + this.t("areas." + b.area), bn: b.patientName + " · " + this.t("areas." + b.area) },
+        text: { en: this.reviewForm.text.trim(), bn: this.reviewForm.text.trim() }
+      });
+      b.reviewed = true;
+      this.reviewModalBooking = null;
+      this.save();
+      this.showToast(this.t("home.reviewSaved"));
+    },
+    activeBookingCount() {
+      return this.bookings.filter((b) => !b.cancelled).length;
     },
     nextStatus() {
       if (this.statusIdx < STATUSES.length - 1) this.statusIdx++;
       if (carerMarker) carerMarker.setLatLng(CARER_AT[this.statusIdx]);
-      this.save();
+      this.syncActiveStatus(this.statusIdx);
     },
-    // Real OpenStreetMap map with a sample route; skipped quietly if Leaflet is unavailable
     initMap(el) {
       if (!window.L || !el) return;
       if (liveMap) { liveMap.remove(); liveMap = null; }
@@ -508,21 +722,26 @@ document.addEventListener("alpine:init", () => {
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19, attribution: "© OpenStreetMap"
       }).addTo(liveMap);
-      L.polyline(ROUTE, { color: "#15438c", weight: 4, dashArray: "6 8" }).addTo(liveMap);
+      L.polyline(ROUTE, { color: "#0b57d0", weight: 4, dashArray: "6 8" }).addTo(liveMap);
       const pin = (cls) => L.divIcon({ className: "", html: `<span class="${cls}"></span>`, iconSize: [22, 22], iconAnchor: [11, 11] });
       L.marker(HOME, { icon: pin("pin-home") }).addTo(liveMap)
         .bindTooltip(this.t("status.home"), { permanent: true, direction: "right", offset: [12, 0], className: "map-label" });
       carerMarker = L.marker(CARER_AT[this.statusIdx], { icon: pin("pin-carer") }).addTo(liveMap)
         .bindTooltip(this.selected().name[this.lang].split(" ")[0], { permanent: true, direction: "left", offset: [-12, 0], className: "map-label" });
-      // The container may still be settling into its final size; refit once it has.
       const refit = () => { if (liveMap) { liveMap.invalidateSize(); liveMap.fitBounds(ROUTE, { padding: [28, 28] }); } };
       setTimeout(refit, 60);
       setTimeout(refit, 450);
     },
 
-    // ---------- nurse side ----------
-    // Viewers can jump here with the role switcher, so make sure a booking exists.
+    // ---------- Nurse Workspace (synced with bookings[]) ----------
     ensureNurseBooking() {
+      const ab = this.activeBooking();
+      if (ab && !ab.cancelled) {
+        this.selectedId = ab.carerId;
+        this.confirmed = { id: ab.id, pin: ab.pin };
+        this.statusIdx = ab.statusIdx || 0;
+        return;
+      }
       if (!this.selectedId) this.selectedId = this.matches()[0] ? this.matches()[0].id : "c1";
       if (!this.confirmed) {
         this.confirmed = { pin: String(1000 + Math.floor(Math.random() * 9000)), id: "DC-" + String(Date.now()).slice(-6) };
@@ -535,10 +754,10 @@ document.addEventListener("alpine:init", () => {
       if (typed !== this.confirmed.pin) { this.error = this.t("nurse.pinWrong"); return; }
       this.nurse.started = true;
       this.statusIdx = Math.max(this.statusIdx, 3);
+      this.syncActiveStatus(this.statusIdx);
       this.secondsLeft = CHECK_SECONDS;
       this.go("/nurse/shift");
     },
-    // Accept Bangla digits typed on a Bangla keyboard
     toLatin(v) { return String(v || "").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).trim(); },
     startShiftTimer() {
       this.stopShiftTimer();
@@ -553,11 +772,7 @@ document.addEventListener("alpine:init", () => {
       return this.digits(m).padStart(2, this.digits(0)) + ":" + this.digits(s).padStart(2, this.digits(0));
     },
     openCheckin() {
-      this.secondsLeft = 0;
-      this.nurse.checkInput = "";
-      this.nurse.notice = "";
-      this.error = "";
-      this.nurse.checkOpen = true;
+      this.secondsLeft = 0; this.nurse.checkInput = ""; this.nurse.notice = ""; this.error = ""; this.nurse.checkOpen = true;
     },
     submitCheckin() {
       const v = this.toLatin(this.nurse.checkInput);
@@ -568,23 +783,27 @@ document.addEventListener("alpine:init", () => {
       this.save();
     },
     missCheckin() {
-      this.nurse.checkOpen = false;
-      this.nurse.esc = 0;
-      this.nurse.escResult = "";
-      this.secondsLeft = CHECK_SECONDS;
-      this.go("/nurse/escalation");
+      this.nurse.checkOpen = false; this.nurse.esc = 0; this.nurse.escResult = "";
+      this.secondsLeft = CHECK_SECONDS; this.go("/nurse/escalation");
     },
     toggleTask(i) {
       const t = this.nurse.tasks, k = t.indexOf(i);
       if (k >= 0) t.splice(k, 1); else t.push(i);
+      this.save();
     },
     finishShift() {
       this.careLog.sent = true;
       this.statusIdx = STATUSES.length - 1;
+      const ab = this.activeBooking();
+      if (ab) {
+        ab.statusIdx = this.statusIdx;
+        ab.careLog = { ...this.careLog };
+      }
+      this.save();
       this.go("/nurse/done");
     },
 
-    // ---------- SOS: hold 3 s, then a 5 s countdown that can be cancelled ----------
+    // ---------- SOS ----------
     startSosHold() {
       this.stopSosHold();
       const started = Date.now();
@@ -593,26 +812,17 @@ document.addEventListener("alpine:init", () => {
         if (this.sos.hold >= 100) { this.stopSosHold(); this.startSosCountdown(); }
       }, 40);
     },
-    stopSosHold() {
-      if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
-      this.sos.hold = 0;
-    },
+    stopSosHold() { if (holdTimer) { clearInterval(holdTimer); holdTimer = null; } this.sos.hold = 0; },
     startSosCountdown() {
-      this.sos.hold = 0;
-      this.sos.count = 5;
+      this.sos.hold = 0; this.sos.count = 5;
       countTimer = setInterval(() => {
         this.sos.count--;
-        if (this.sos.count <= 0) {
-          clearInterval(countTimer); countTimer = null;
-          this.sos.count = 0;
-          this.go("/nurse/sos");
-        }
+        if (this.sos.count <= 0) { clearInterval(countTimer); countTimer = null; this.sos.count = 0; this.go("/nurse/sos"); }
       }, 1000);
     },
     cancelSos() {
       if (countTimer) { clearInterval(countTimer); countTimer = null; }
-      this.sos.count = 0;
-      this.sos.hold = 0;
+      this.sos.count = 0; this.sos.hold = 0;
     }
   }));
 });

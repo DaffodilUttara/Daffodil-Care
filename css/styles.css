@@ -22,8 +22,9 @@
 
 [x-cloak] { display: none !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
+  overflow-x: clip;
   margin: 0;
   min-height: 100vh;
   display: flex;
@@ -893,10 +894,14 @@ strong, b { font-weight: 500; }
   background: linear-gradient(180deg, #f5f8fd 0%, #ecf2fc 65%, #e3ecfd 100%);
   border: 1px solid rgba(11, 87, 208, 0.08);
   border-radius: 28px;
-  padding: clamp(32px, 5vw, 56px) clamp(18px, 4vw, 48px) clamp(28px, 4vw, 44px);
+  padding: 0;
+  overflow: hidden;
   text-align: center;
 }
-.nb-hero-head { max-width: 720px; margin: 0 auto; }
+.nb-hero-head {
+  max-width: 720px; margin: 0 auto;
+  padding: clamp(32px, 5vw, 52px) clamp(18px, 4vw, 48px) clamp(20px, 3vw, 28px);
+}
 .nb-eyebrow { font-size: 0.88rem; font-weight: 500; color: #0b57d0; margin: 0 0 10px; }
 .nb-hero h1 {
   font-size: clamp(2.1rem, 4.6vw, 3.6rem);
@@ -915,22 +920,26 @@ strong, b { font-weight: 500; }
 .nb-text-cta:hover { text-decoration: underline; text-underline-offset: 4px; }
 .nb-demo-note { margin: 14px 0 0; font-size: 0.82rem; color: #5f6368; }
 
-/* Modern Interactive Hero Stage (replaces wire tree) */
-.hero-stage-shell {
-  position: relative; max-width: 720px; margin: 34px auto 0; padding: 14px 20px;
-  display: grid; place-items: center; overflow: hidden; border-radius: 26px;
+/* Full-width unobstructed hero photo (zero overlay) */
+.hero-banner-media {
+  width: 100%; aspect-ratio: 1348 / 379; background: #e3ecfd; overflow: hidden;
+  border-top: 1px solid rgba(11, 87, 208, 0.1);
+  border-bottom: 1px solid rgba(11, 87, 208, 0.1);
 }
-.hero-orb {
-  position: absolute; border-radius: 50%; pointer-events: none; filter: blur(44px); opacity: 0.55; z-index: 0;
+.hero-banner-media img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block;
 }
-.hero-orb.one { width: 220px; height: 220px; top: -40px; left: 4%; background: #a8c7fa; }
-.hero-orb.two { width: 240px; height: 240px; bottom: -60px; right: 2%; background: #c2e7ff; }
 
+/* Clean Static Interactive Hero Stage (no ambient animation or overlays) */
+.hero-stage-shell {
+  max-width: 560px; margin: 0 auto;
+  padding: clamp(20px, 3vw, 28px) clamp(16px, 3vw, 24px) clamp(24px, 3.5vw, 34px);
+  display: grid; place-items: center;
+}
 .hero-stage-card {
-  position: relative; z-index: 2; width: min(440px, 100%);
-  background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(11, 87, 208, 0.14); border-radius: 24px; padding: 16px;
-  box-shadow: 0 12px 32px -12px rgba(11, 87, 208, 0.18), 0 2px 6px rgba(15, 23, 42, 0.05);
+  width: 100%; background: #fff;
+  border: 1px solid rgba(11, 87, 208, 0.14); border-radius: 22px; padding: 18px;
+  box-shadow: 0 10px 28px -14px rgba(11, 87, 208, 0.18), 0 1px 3px rgba(15, 23, 42, 0.05);
   text-align: left;
 }
 .stage-tabs {
@@ -939,11 +948,11 @@ strong, b { font-weight: 500; }
 }
 .stage-tabs button {
   border: 0; background: transparent; padding: 8px 6px; border-radius: 9px;
-  font-size: 0.82rem; font-weight: 500; color: #444746; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+  font-size: 0.84rem; font-weight: 500; color: #444746; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; transition: background 0.16s, color 0.16s, box-shadow 0.16s;
 }
 .stage-tabs button.active {
-  background: #fff; color: #0b57d0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  background: #fff; color: #0b57d0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
 .hero-pane { min-height: 150px; display: grid; gap: 14px; align-content: start; }
@@ -991,21 +1000,6 @@ strong, b { font-weight: 500; }
 .hp-bar { height: 4px; background: #e8f0fe; border-radius: 999px; overflow: hidden; margin-top: 2px; }
 .hp-bar i { display: block; height: 100%; border-radius: 999px; background: #0b57d0; }
 .hp-note { margin: 0; font-size: 0.84rem; color: #444746; background: #f8fafd; padding: 9px 12px; border-radius: 10px; }
-
-.hero-float-card {
-  position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px;
-  background: #fff; border: 1px solid rgba(11, 87, 208, 0.12); border-radius: 14px;
-  padding: 10px 13px; box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.16); text-align: left;
-}
-.hero-float-card.a { top: 26px; left: 0; }
-.hero-float-card.b { bottom: 26px; right: 0; }
-.hero-float-card .msr {
-  width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center;
-  background: #e8f0fe; color: #0b57d0; font-size: 18px;
-}
-.hero-float-card .msr.green { background: #c4eed0; color: #146c2e; }
-.hero-float-card strong { display: block; font-size: 0.8rem; font-weight: 500; color: #1f1f1f; line-height: 1.2; }
-.hero-float-card span:not(.msr) { display: block; font-size: 0.74rem; color: #5f6368; line-height: 1.25; }
 
 /* 2. Affiliations Strip (Daffodil Group + Daffodil Nursing College Only) */
 .nb-affil { padding: 4px 0; text-align: center; }
@@ -1170,9 +1164,68 @@ strong, b { font-weight: 500; }
 .nb-faq-body p { margin: 0 0 10px; }
 .nb-faq-body .price-table { margin-top: 10px; max-width: 100%; }
 
-/* 7. Final CTA & Footer */
-.nb-final-cta { text-align: center; padding: 8px 16px 4px; }
-.nb-final-cta .nb-sublead { margin: 0 auto 20px; }
+/* 2b. Unobstructed Editorial Photo Band (zero overlays over faces) */
+.editorial-feature {
+  margin: 0; background: #fff; border: 1px solid #e2e6ee; border-radius: 24px; overflow: hidden;
+}
+.safety-blc-strip {
+  max-width: 880px; margin: 18px auto 0; padding: 18px 20px;
+  background: #fff; border: 1px solid #e1e6f0; border-radius: 18px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap; text-align: left;
+}
+.safety-blc-strip .ef-text { flex: 1 1 260px; max-width: none; }
+.safety-blc-icon {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px;
+  background: #e8f0fe; color: #0b57d0; display: grid; place-items: center;
+}
+.ef-media {
+  width: 100%; aspect-ratio: 1348 / 379; background: #e8eef7; overflow: hidden;
+}
+.ef-media img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block;
+}
+.ef-body {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap;
+  padding: 18px 24px; text-align: left;
+}
+.ef-text { max-width: 64ch; }
+.ef-kicker { margin: 0 0 4px; font-size: 0.8rem; font-weight: 500; color: #0b57d0; }
+.ef-text strong { display: block; font-size: 1.06rem; font-weight: 500; color: #1f1f1f; line-height: 1.3; }
+.ef-text p:not(.ef-kicker) { margin: 4px 0 0; font-size: 0.9rem; color: #444746; line-height: 1.5; }
+.ef-link {
+  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap;
+  padding: 9px 16px; border-radius: 999px; border: 1px solid #c4d7f5; background: #f5f9ff;
+  color: #0b57d0; font-size: 0.86rem; font-weight: 500; text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+.ef-link:hover { background: #e8f0fe; border-color: #0b57d0; }
+
+/* 7. Final CTA Card (Unobstructed Community Photo seamlessly stacked over solid Daffodil Navy) */
+.nb-final-cta-card {
+  border-radius: 28px; overflow: hidden; border: 1px solid rgba(11, 42, 92, 0.12);
+  background: linear-gradient(145deg, #0b2a5c 0%, #0d3a8a 58%, #0b57d0 100%);
+}
+.cta-band-media {
+  width: 100%; aspect-ratio: 1348 / 379; background: #0b2a5c; overflow: hidden;
+}
+.cta-band-media img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block;
+}
+.cta-band-body {
+  padding: clamp(28px, 4.5vw, 48px) clamp(20px, 4vw, 44px);
+  text-align: center; color: #fff;
+}
+.cta-inverse-logo { height: 54px; width: auto; object-fit: contain; display: block; margin: 0 auto 10px; }
+.cta-motto { margin: 0 0 18px; font-size: 0.88rem; color: rgba(255, 255, 255, 0.84); }
+.cta-band-body h2 {
+  font-size: clamp(1.55rem, 3vw, 2.2rem); font-weight: 500; line-height: 1.15;
+  color: #fff; margin: 0 0 10px; text-wrap: balance;
+}
+.cta-band-body .nb-sublead { color: rgba(255, 255, 255, 0.86); margin: 0 auto 24px; }
+.cta-light-btn { background: #fff !important; color: #0b57d0 !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16); }
+.cta-light-btn:hover { background: #e8f0fe !important; }
+.cta-text-light { color: #fff !important; }
+.cta-text-light:hover { color: #c2e7ff !important; }
 .nb-footer {
   position: relative; overflow: hidden;
   background:
@@ -1239,8 +1292,6 @@ strong, b { font-weight: 500; }
 
 @media (max-width: 900px) {
   .land-nav { display: none; }
-  .hero-float-card { display: none; }
-  .hero-stage-shell { padding: 8px 0; }
   .nb-how-split, .nb-featured { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
 @media (max-width: 600px) {
@@ -1248,11 +1299,168 @@ strong, b { font-weight: 500; }
   .nb-affil-strip { grid-template-columns: minmax(0, 1fr); }
   .nb-featured-grid, .nb-safety-grid { grid-template-columns: minmax(0, 1fr); }
   .nb-affil-item { justify-content: flex-start; }
+  .hero-banner-media, .ef-media, .cta-band-media { aspect-ratio: 16 / 7; }
+  .ef-body { padding: 16px 18px; }
   .hp-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hw-stage { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* =========================================================
+   Material 3 Real-Product Polish: Search, Practice Gallery,
+   Family Workspace, 2-Column Splits, Reviews & Print Receipt
+   ========================================================= */
+.land-nav button.active { color: #0b57d0; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.nav-count { color: #0b57d0; font-size: 0.84rem; margin-left: 2px; }
+
+/* Inline M3 search field */
+.m3-search {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid #c4c7c5; border-radius: 999px;
+  padding: 0 16px; height: 44px; margin-top: 16px; max-width: 360px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.m3-search:focus-within { border-color: #0b57d0; box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.14); }
+.m3-search .msr { color: #5f6368; flex-shrink: 0; }
+.m3-search input {
+  border: 0; outline: none; background: transparent; width: 100%;
+  font-size: 0.92rem; color: #1f1f1f; font-family: inherit;
+}
+.faq-search { max-width: 420px; }
+.faq-empty { padding: 18px 4px; margin: 0; }
+
+/* Care in Practice 3-column cropped documentary gallery */
+.practice-section { display: grid; gap: 20px; }
+.practice-head h2 {
+  font-size: clamp(1.55rem, 3vw, 2.1rem); font-weight: 500; line-height: 1.15;
+  letter-spacing: -0.02em; color: #1f1f1f; margin: 0 0 6px;
+}
+.practice-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+}
+.practice-item {
+  margin: 0; background: #fff; border: 1px solid #e2e6ee; border-radius: 20px; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.practice-media { width: 100%; aspect-ratio: 4 / 3; background: #e8eef7; overflow: hidden; }
+.practice-media img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block;
+}
+.practice-item figcaption { padding: 16px 18px; text-align: left; }
+.practice-item figcaption strong { display: block; font-size: 1rem; font-weight: 500; color: #1f1f1f; margin-bottom: 4px; }
+.practice-item figcaption p { margin: 0; font-size: 0.88rem; color: #444746; line-height: 1.48; }
+
+/* Field visit closing banner & subtle motto (never inside a card) */
+.cta-band-community { aspect-ratio: 1400 / 472; }
+.cta-band-community img { object-position: center 30%; }
+.cta-subtle-motto {
+  margin: 22px 0 0; font-size: 0.82rem; color: rgba(255, 255, 255, 0.72); letter-spacing: 0.01em;
+}
+.footer-motto {
+  margin: 14px 0 4px; text-align: center; font-size: 0.82rem; font-weight: 500; color: #5f6368;
+}
+
+/* Family Workspace (My Bookings + Saved Patients) */
+.workspace-screen { max-width: 1060px; margin: 0 auto; }
+.ws-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.ws-head h1 { margin: 0 0 6px; }
+.ws-head .lead { margin: 0; }
+.ws-grid {
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 28px; align-items: start;
+}
+.spaced-top { margin-top: 28px; }
+.bookings-list, .patients-stack { display: grid; gap: 12px; }
+.booking-item { display: grid; gap: 12px; padding: 16px 18px; }
+.booking-item.cancelled { opacity: 0.72; }
+.bi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.bi-top strong { display: block; font-size: 1rem; font-weight: 500; color: #1f1f1f; }
+.bi-meta { display: block; font-size: 0.82rem; color: #5f6368; margin-top: 2px; }
+.bi-status {
+  font-size: 0.78rem; font-weight: 500; color: #0b57d0; white-space: nowrap;
+}
+.bi-status.done { color: #146c2e; }
+.bi-status.off { color: #5f6368; }
+.bi-mid { display: flex; align-items: center; gap: 12px; }
+.bi-avatar { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; object-position: center top; flex-shrink: 0; }
+.bi-mid b { display: block; font-size: 0.94rem; font-weight: 500; color: #1f1f1f; }
+.bi-actions, .patient-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.danger-txt { color: #b3261e !important; }
+.patient-item { display: grid; gap: 12px; padding: 16px; }
+.patient-body { min-width: 0; }
+.patient-body p { margin: 2px 0 0; }
+.empty-state-card {
+  background: #f8fafd; border: 1px dashed #c4c7c5; border-radius: 18px; padding: 28px 20px;
+  text-align: center; display: grid; gap: 10px; justify-items: center;
+}
+.empty-ico { font-size: 32px; color: #5f6368; }
+.empty-state-card p { margin: 0; font-size: 0.92rem; color: #444746; max-width: 40ch; }
+
+/* Desktop 2-column Booking Wizard & Carer Profile */
+.split-screen {
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr); gap: 28px;
+  align-items: start; max-width: 980px; margin: 0 auto;
+}
+.split-contents { display: contents; }
+.split-main { min-width: 0; }
+.split-side { position: sticky; top: 82px; }
+.sticky-summary { display: grid; gap: 10px; padding: 20px; background: #fff; border: 1px solid #e1e6f0; }
+.ss-title { font-size: 0.96rem; font-weight: 500; color: #1f1f1f; padding-bottom: 8px; border-bottom: 1px solid #e8eaed; }
+.sticky-summary .btn.big { margin-top: 6px; }
+
+/* Carer profile bio & reviews */
+.bio-copy { margin: 0 0 8px; font-size: 0.96rem; line-height: 1.6; color: #1f1f1f; }
+.review { padding: 14px 16px; margin-bottom: 10px; }
+.review p { margin: 6px 0 0; color: #1f1f1f; line-height: 1.5; }
+.rev-meta { display: block; font-size: 0.8rem; font-weight: 500; color: #5f6368; }
+.star-picker { display: flex; gap: 6px; margin: 10px 0 4px; }
+.star-picker button {
+  background: #f0f4f9; border: 1px solid #e1e3e1; border-radius: 10px; width: 42px; height: 42px;
+  font-size: 1.25rem; color: #9aa0a6; line-height: 1;
+}
+.star-picker button.on { background: #fff4cc; border-color: #f4b400; color: #b06000; }
+
+/* Printable Care Receipt */
+.receipt-modal { max-width: 540px; width: min(540px, calc(100vw - 24px)); }
+.receipt-sheet {
+  border: 1px solid #e1e3e1; border-radius: 16px; padding: 20px; background: #fff;
+  display: grid; gap: 14px;
+}
+.rc-brand {
+  display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e8eaed;
+}
+.rc-brand img { height: 38px; width: auto; }
+.rc-brand strong { display: block; font-size: 1.05rem; color: #0b57d0; font-weight: 600; }
+.rc-brand span { display: block; font-size: 0.8rem; color: #5f6368; }
+.rc-ref { margin-left: auto; text-align: right; }
+.rc-ref small { display: block; font-size: 0.72rem; color: #5f6368; }
+.rc-ref strong { color: #1f1f1f; font-size: 0.94rem; }
+.rc-rows { display: grid; gap: 6px; }
+.rc-vitals { background: #f8fafd; border-radius: 12px; padding: 12px 14px; }
+.rc-vitals strong { display: block; font-size: 0.86rem; color: #1f1f1f; margin-bottom: 4px; }
+.rc-vitals p { margin: 2px 0 0; font-size: 0.86rem; color: #444746; }
+.rc-foot { margin: 6px 0 0; text-align: center; font-size: 0.76rem; color: #5f6368; }
+
+@media (max-width: 900px) {
+  .practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ws-grid, .split-screen { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .split-side { position: static; }
+}
+@media (max-width: 600px) {
+  .practice-grid { grid-template-columns: minmax(0, 1fr); }
+  .cta-band-community { aspect-ratio: 16 / 7; }
+}
+@media print {
+  body > *:not(.receipt-overlay) { display: none !important; }
+  .receipt-overlay { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+  .receipt-modal { box-shadow: none !important; border: 0 !important; max-width: none !important; width: 100% !important; padding: 0 !important; }
+  .receipt-sheet { border: 1px solid #cbd5e1 !important; border-radius: 0 !important; }
+  .no-print { display: none !important; }
+}
+
 
 
