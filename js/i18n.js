@@ -5,7 +5,9 @@ window.I18N = {
       ribbon: "Demo · sample data · nothing is sent or stored",
       next: "Next", back: "Back", close: "Close", continue: "Continue",
       startOver: "Start from the beginning", premium: "Premium", simulated: "Simulated", draft: "Draft",
-      perShift: "per shift", years: "{n} years old", step: "Step {n} of 9"
+      perShift: "per shift", years: "{n} years old", step: "Step {n} of 9",
+      copied: "Copied", copyPin: "Copy PIN", copyRef: "Copy ID", remove: "Remove",
+      backHome: "Back to family home"
     },
     menu: {
       title: "Demo menu", family: "Family view", nurse: "Nurse view", ops: "Operations view",
@@ -16,47 +18,107 @@ window.I18N = {
       body: "You were part-way through the demo. Continue where you left off, or start again?"
     },
     land: {
+      nav: { overview: "Overview", how: "How it works", care: "Care", safety: "Safety", faq: "FAQ" },
       mockTitle: "Today's shift",
       mockSteps: ["Booked and paid", "Nurse arrived, PIN verified", "Checked in 2 minutes ago", "Care log shared with family"],
       sugarShort: "Blood sugar",
       catTitle: "Care we support",
+      catLead: "Medical procedures are performed exclusively by BNMC-registered nurses. Everyday home care is supported by trained DNC student caregivers.",
       floatPaid: "Paid with bKash",
       floatReg: "BNMC registration checked",
+      eyebrow: "Daffodil Nursing College · Home Nursing Platform",
+      titleStart: "Trusted home care from ",
+      titleAccent: "DNC verified nurses",
+      title: "Trusted home care from DNC verified nurses",
+      lead: "Book a BNMC-registered nurse or a DNC student caregiver for your family in Dhaka — verified directly against college records.",
+      ctaBook: "Book a carer", ctaNurse: "Join as a carer", ctaDemo: "Take the 3-minute tour",
+      demoLine: "Interactive prototype with sample data · Available in English & বাংলা",
+      affilLabel: "Affiliated & recognized by",
+      affiliations: [
+        { name: "Daffodil Group", logo: "assets/daffodil-logo.svg", fallback: "DG" },
+        { name: "Daffodil Nursing College", logo: "assets/dnc-logo.png", fallback: "DNC" }
+      ],
+      heroTabs: { shift: "Live shift", nurse: "Verified nurse", vitals: "Care log" },
+      estTitle: "Instant estimate",
+      estType: { caregiver: "Caregiver", rn: "Registered nurse" },
+      estBook: "Continue with this care",
+      estNote: "Sample 12-hour day rate · No cash at the door",
+      liveCheck: "On shift · PIN verified",
+      tasksDone: "{a} of {b} done",
       why: [
         ["verified_user", "Verified by DNC", "Every nurse and caregiver is checked against Daffodil Nursing College's own records."],
         ["shield_person", "Safe on every shift", "Arrival PIN, regular check-ins and an SOS that can't go off by accident."],
         ["payments", "Clear, fair prices", "Shifts from {from}. Membership is {amount} a month. No cash at the door."]
       ],
+      howTitle: "How it works",
+      howLead: "From selecting care needs to following live vitals in your family health record — every step is grounded in DNC supervision.",
+      how: [
+        ["Tell us what's needed", "Choose elderly, post-surgery, IV, stroke or child care, dates and Dhaka area"],
+        ["Pick a verified carer", "Review DNC credentials, BNMC registration and family ratings before booking"],
+        ["Follow every shift", "Track arrival PIN, hourly safety check-ins and the nurse's care log"]
+      ],
+      howHub: "DNC Care",
+      howHubSub: "Daffodil Group · Daffodil Nursing College",
+      showcase: [
+        {
+          title: "Smart Care Matching",
+          desc: "Clinical tasks automatically match with BNMC-registered nurses; everyday support matches with DNC student caregivers.",
+          tag: "01 · Matching",
+          cta: "Try booking flow"
+        },
+        {
+          title: "Verified DNC & BNMC Profiles",
+          desc: "See graduation batch, BNMC registration number, last verification date and real shift history before confirming.",
+          tag: "02 · Credentials",
+          cta: "Browse sample carers"
+        },
+        {
+          title: "Live Shift & Care Log",
+          desc: "Follow arrival via OpenStreetMap, verify with a 4-digit door PIN, and receive blood pressure, blood sugar and medicine notes.",
+          tag: "03 · Monitoring",
+          cta: "View nurse workflow"
+        },
+        {
+          title: "Two-Way Shift Safety",
+          desc: "Hourly check-ins escalate to a human response desk in 15 minutes, backed by a silent duress PIN and 3-second hold SOS.",
+          tag: "04 · Protection",
+          cta: "Explore safety demo"
+        }
+      ],
+      quotes: [
+        {
+          text: "“Bringing Daffodil Nursing College's clinical discipline into Dhaka homes — with safety built equally for families and nurses.”",
+          source: "DNC Care Initiative · Uttara, Dhaka"
+        },
+        {
+          text: "“Every registered nurse carries University of Dhaka academic training and an active BNMC license verified before their first shift.”",
+          source: "Academic & Clinical Standards"
+        },
+        {
+          text: "“No cash at the door, clear shift rates from the start, and a complete care log after every single visit.”",
+          source: "Transparent Family Care"
+        }
+      ],
+      safetyTitle: "Built for safety, on both sides",
+      safetyLead: "Families welcome a nurse into their home. Carers walk into an unknown house. DNC Care verifies identity on both sides and monitors every shift.",
+      safetyLink: "Read the safety policy",
       safetyShort: [
-        ["pin", "A unique PIN at the door for every booking"],
-        ["schedule", "Check-ins during the shift; a person steps in within 15 minutes"],
-        ["visibility_off", "A silent duress PIN that looks like a normal check-in"],
-        ["sos", "SOS: hold 3 seconds, then a 5-second countdown"],
+        ["pin", "Unique 4-digit arrival PIN at the door for every booking"],
+        ["schedule", "Hourly check-ins; a human steps in within 15 minutes if missed"],
+        ["visibility_off", "Silent duress PIN that looks like a normal check-in"],
+        ["sos", "Accident-proof SOS: hold 3 seconds, then 5-second countdown"],
         ["logout", "Carers can leave an unsafe home and still be paid"]
       ],
       priceQ: "How much does it cost?",
       carerQ: "Are you a DNC nurse or student?",
       carerLink: "Join as a carer",
-      eyebrow: "From Daffodil Nursing College",
-      title: "Trusted home care from nurses DNC trained and verified",
-      lead: "Book a registered nurse or a DNC student caregiver for your family in Dhaka.",
-      ctaBook: "Book a carer", ctaNurse: "Join as a carer", ctaDemo: "Take the 3-minute tour",
-      demoLine: "Demo with sample data. Nothing is sent or stored.",
       mockShift: "Today", mockShiftVal: "8 AM to 8 PM · Uttara",
       mockPin: "Arrival PIN", mockPinVal: "Verified",
       chipCheckin: "Checked in 2 minutes ago", chipLog: "Care log shared with family",
       trust: [["DNC verified", "Credentials from college records"], ["Safe shifts", "Arrival PIN, check-ins and SOS"], ["Clear prices", "See the cost before you book"], ["Bangla and English", "Use it in your language"]],
-      howTitle: "Book in three steps",
-      how: [
-        ["Tell us what's needed", "Care needs, dates and area"],
-        ["Pick a verified carer", "With credentials from DNC"],
-        ["Follow every shift", "Live status and a care log after each visit"]
-      ],
       servicesTitle: "Care we provide",
       servicesLead: "Medical tasks are done only by registered nurses. Everyday care can be done by DNC student caregivers.",
-      byRn: "Registered nurse", byAny: "Nurse or caregiver",
-      safetyTitle: "Built for safety, on both sides",
-      safetyLead: "Families welcome a stranger into their home. Carers walk into an unknown house. DNC Care protects both.",
+      byRn: "Registered nurse · BNMC", byAny: "Nurse or DNC caregiver",
       safety: [
         ["Verified on both sides", "Carers are checked against DNC records. Families verify their phone, and their ID for night shifts."],
         ["Arrival PIN", "Each booking has its own PIN. The carer enters it at the door, so the right person reaches the right home."],
@@ -72,14 +134,17 @@ window.I18N = {
       priceNote: "Sample prices for the demo. Custom hours are priced by the hour.",
       carerTitle: "Are you a DNC nurse or student?",
       carerLead: "Get shifts near you, keep {pct}% of every shift fee, and work with a safety system behind you.",
-      faqTitle: "Questions",
+      faqTitle: "Want to learn more?",
+      faqLead: "Answers to common questions about carers, affiliations, safety and pricing.",
       faq: [
-        ["Who are the carers?", "Registered nurses who graduated from Daffodil Nursing College, and DNC nursing students who work as caregivers for everyday, non-medical care."],
+        ["Who are the carers?", "Registered nurses who graduated from Daffodil Nursing College (affiliated with University of Dhaka and licensed by BNMC), alongside DNC nursing students supervised for everyday, non-medical care."],
+        ["What are DNC's official affiliations?", "Daffodil Nursing College operates as a concern of Daffodil Group, is academically affiliated with the University of Dhaka (DU), and follows Bangladesh Nursing & Midwifery Council (BNMC) licensing standards."],
         ["Can I ask for a female carer?", "Yes. You can choose a female or male carer. Female carers take night shifts only when another adult woman is at home."],
         ["What if I need to cancel?", "Cancelling is free before a carer accepts. After that, a small booking fee and travel may apply."],
         ["Is this an emergency service?", "No. For emergencies, call 999. DNC Care is for planned home care."]
       ],
-      finalTitle: "See the whole service in 3 minutes"
+      finalTitle: "See the whole service in 3 minutes",
+      finalLead: "Walk through both the family booking experience and the nurse shift safety tools."
     },
     welcome: {
       kicker: "Daffodil Nursing College",
@@ -172,7 +237,10 @@ window.I18N = {
       rating: "{r} rating · {n} shifts",
       view: "View profile",
       nightFilter: "Female carers are hidden for this night shift, because no adult woman will be at home.",
-      clinicalNote: "Your request includes medical tasks, so only registered nurses are shown."
+      clinicalNote: "Your request includes medical tasks, so only registered nurses are shown.",
+      filterAll: "All", filterRn: "RN", filterCg: "Caregiver",
+      sortBest: "Best match", sortPrice: "Lowest price", sortRating: "Top rated",
+      noFilterRes: "No carers match this filter. Showing all available matches."
     },
     carer: {
       verified: "Verified from DNC records",
@@ -263,7 +331,7 @@ window.I18N = {
       rx: "Attached", earn: "You earn", earnNote: "After DNC Care's 15% fee, for all shifts in this booking.",
       accept: "Accept job", decline: "Decline",
       declined: "Declined. In the real app the job goes to the next carer. Accept to continue the demo.",
-      call: "Call family (masked number)", start: "Start: selfie check",
+      call: "Call family (masked number)", callToast: "Masked call ready (demo only — no real call placed)", start: "Start: selfie check",
       selfieTitle: "Selfie check",
       selfieLead: "Confirm it's really you before the shift. Your face is matched to your DNC record.",
       selfieBtn: "Take sample selfie", selfieOk: "Matched to your DNC record", toArrive: "I have arrived",
@@ -405,7 +473,9 @@ window.I18N = {
       ribbon: "ডেমো · নমুনা তথ্য · কিছুই পাঠানো বা সংরক্ষণ করা হয় না",
       next: "পরবর্তী", back: "পেছনে", close: "বন্ধ করুন", continue: "চালিয়ে যান",
       startOver: "শুরু থেকে আবার", premium: "প্রিমিয়াম", simulated: "সিমুলেটেড", draft: "খসড়া",
-      perShift: "প্রতি শিফট", years: "{n} বছর", step: "ধাপ {n} / ৯"
+      perShift: "প্রতি শিফট", years: "{n} বছর", step: "ধাপ {n} / ৯",
+      copied: "কপি হয়েছে", copyPin: "পিন কপি", copyRef: "আইডি কপি", remove: "সরান",
+      backHome: "পরিবারের হোমে ফিরুন"
     },
     menu: {
       title: "ডেমো মেনু", family: "পরিবারের ভিউ", nurse: "নার্সের ভিউ", ops: "অপারেশনস ভিউ",
@@ -416,47 +486,107 @@ window.I18N = {
       body: "আপনি ডেমোর মাঝপথে ছিলেন। যেখানে ছিলেন সেখান থেকে চালিয়ে যাবেন, নাকি আবার শুরু করবেন?"
     },
     land: {
+      nav: { overview: "একনজরে", how: "কীভাবে কাজ করে", care: "সেবা", safety: "নিরাপত্তা", faq: "প্রশ্নোত্তর" },
       mockTitle: "আজকের শিফট",
       mockSteps: ["বুক ও পেমেন্ট সম্পন্ন", "নার্স পৌঁছেছেন, পিন যাচাই হয়েছে", "২ মিনিট আগে চেক-ইন করেছেন", "কেয়ার লগ পরিবারকে পাঠানো হয়েছে"],
       sugarShort: "রক্তে শর্করা",
       catTitle: "যে সেবাগুলো দিই",
+      catLead: "চিকিৎসা-সংক্রান্ত কাজ শুধু বিএনএমসি নিবন্ধিত নার্সরা করেন। দৈনন্দিন যত্নে সহায়তায় আছেন ডিএনসির প্রশিক্ষিত শিক্ষার্থী কেয়ারগিভাররা।",
       floatPaid: "বিকাশে পরিশোধিত",
       floatReg: "বিএনএমসি নিবন্ধন যাচাইকৃত",
+      eyebrow: "ড্যাফোডিল নার্সিং কলেজ · হোম নার্সিং প্ল্যাটফর্ম",
+      titleStart: "ডিএনসি-যাচাইকৃত নার্সদের ",
+      titleAccent: "নির্ভরযোগ্য হোম কেয়ার",
+      title: "ডিএনসি-প্রশিক্ষিত ও যাচাইকৃত নার্সদের নির্ভরযোগ্য হোম কেয়ার",
+      lead: "ঢাকায় আপনার পরিবারের জন্য বিএনএমসি নিবন্ধিত নার্স বা ডিএনসির শিক্ষার্থী কেয়ারগিভার বুক করুন — কলেজের রেকর্ড থেকে সরাসরি যাচাইকৃত।",
+      ctaBook: "কেয়ারার বুক করুন", ctaNurse: "কেয়ারার হিসেবে যোগ দিন", ctaDemo: "৩ মিনিটে ঘুরে দেখুন",
+      demoLine: "নমুনা তথ্যের ইন্টারেক্টিভ ডেমো · ইংরেজি ও বাংলায় ব্যবহারযোগ্য",
+      affilLabel: "অধিভুক্ত ও স্বীকৃত প্রতিষ্ঠান",
+      affiliations: [
+        { name: "ড্যাফোডিল গ্রুপ", logo: "assets/daffodil-logo.svg", fallback: "DG" },
+        { name: "ড্যাফোডিল নার্সিং কলেজ", logo: "assets/dnc-logo.png", fallback: "DNC" }
+      ],
+      heroTabs: { shift: "লাইভ শিফট", nurse: "যাচাইকৃত নার্স", vitals: "কেয়ার লগ" },
+      estTitle: "তাৎক্ষণিক হিসাব",
+      estType: { caregiver: "কেয়ারগিভার", rn: "নিবন্ধিত নার্স" },
+      estBook: "এই সেবা দিয়ে এগিয়ে যান",
+      estNote: "নমুনা ১২ ঘণ্টার দিনের রেট · দরজায় নগদ নয়",
+      liveCheck: "শিফটে আছেন · পিন যাচাইকৃত",
+      tasksDone: "{b}টির মধ্যে {a}টি সম্পন্ন",
       why: [
         ["verified_user", "ডিএনসি যাচাইকৃত", "প্রত্যেক নার্স ও কেয়ারগিভার ড্যাফোডিল নার্সিং কলেজের নিজস্ব রেকর্ড থেকে যাচাই করা।"],
         ["shield_person", "প্রতিটি শিফটে নিরাপদ", "দরজায় আগমন পিন, নিয়মিত চেক-ইন, আর এমন এসওএস যা ভুলবশত চালু হয় না।"],
         ["payments", "স্পষ্ট ও ন্যায্য দাম", "শিফট {from} থেকে শুরু। সদস্যপদ মাসে {amount}। দরজায় নগদ টাকা নয়।"]
       ],
+      howTitle: "কীভাবে কাজ করে",
+      howLead: "সেবার ধরন বাছাই থেকে শুরু করে পরিবারের স্বাস্থ্য রেকর্ডে লাইভ ভাইটালস দেখা — প্রতিটি ধাপ ডিএনসির তত্ত্বাবধানে পরিচালিত।",
+      how: [
+        ["কী প্রয়োজন জানান", "বয়স্ক, অস্ত্রোপচার-পরবর্তী, আইভি, স্ট্রোক বা শিশু সেবা, তারিখ ও এলাকা বেছে নিন"],
+        ["যাচাইকৃত কেয়ারার বাছুন", "বুকিংয়ের আগেই ডিএনসির যোগ্যতা, বিএনএমসি নিবন্ধন ও রিভিউ দেখুন"],
+        ["প্রতিটি শিফট অনুসরণ করুন", "আগমন পিন, ঘণ্টায় নিরাপত্তা চেক-ইন ও নার্সের কেয়ার লগ দেখুন"]
+      ],
+      howHub: "ডিএনসি কেয়ার",
+      howHubSub: "ড্যাফোডিল গ্রুপ · ড্যাফোডিল নার্সিং কলেজ",
+      showcase: [
+        {
+          title: "স্মার্ট কেয়ার ম্যাচিং",
+          desc: "চিকিৎসা-সংক্রান্ত কাজ স্বয়ংক্রিয়ভাবে বিএনএমসি নিবন্ধিত নার্সের সাথে এবং দৈনন্দিন সেবা ডিএনসি শিক্ষার্থী কেয়ারগিভারের সাথে মেলে।",
+          tag: "০১ · ম্যাচিং",
+          cta: "বুকিং প্রক্রিয়া দেখুন"
+        },
+        {
+          title: "ডিএনসি ও বিএনএমসি যাচাইকৃত প্রোফাইল",
+          desc: "নিশ্চিত করার আগেই ব্যাচ, বিএনএমসি নিবন্ধন নম্বর, সর্বশেষ যাচাইয়ের তারিখ ও শিফটের অভিজ্ঞতা দেখুন।",
+          tag: "০২ · যোগ্যতা",
+          cta: "নমুনা কেয়ারার দেখুন"
+        },
+        {
+          title: "লাইভ শিফট ও কেয়ার লগ",
+          desc: "ওপেনস্ট্রিটম্যাপে অবস্থান দেখুন, ৪ অঙ্কের দরজার পিন যাচাই করুন এবং রক্তচাপ, শর্করা ও ওষুধের নোট পান।",
+          tag: "০৩ · পর্যবেক্ষণ",
+          cta: "নার্সের ভিউ দেখুন"
+        },
+        {
+          title: "দুপক্ষের শিফট নিরাপত্তা",
+          desc: "ঘণ্টায় চেক-ইন বাদ পড়লে ১৫ মিনিটে রেসপন্স ডেস্ক যুক্ত হয়; সাথে নীরব বিপদ পিন ও ৩ সেকেন্ডের এসওএস।",
+          tag: "০৪ · সুরক্ষা",
+          cta: "নিরাপত্তা ডেমো দেখুন"
+        }
+      ],
+      quotes: [
+        {
+          text: "“ড্যাফোডিল নার্সিং কলেজের ক্লিনিক্যাল শৃঙ্খলা ঢাকার ঘরে ঘরে পৌঁছে দেওয়া — পরিবার ও নার্স দুপক্ষের সমান নিরাপত্তা নিশ্চিত করে।”",
+          source: "ডিএনসি কেয়ার উদ্যোগ · উত্তরা, ঢাকা"
+        },
+        {
+          text: "“প্রতিটি নিবন্ধিত নার্সের রয়েছে ঢাকা বিশ্ববিদ্যালয়ের একাডেমিক প্রশিক্ষণ এবং প্রথম শিফটের আগেই যাচাইকৃত সক্রিয় বিএনএমসি লাইসেন্স।”",
+          source: "একাডেমিক ও ক্লিনিক্যাল মানদণ্ড"
+        },
+        {
+          text: "“দরজায় নগদ লেনদেন নয়, শুরু থেকেই স্বচ্ছ শিফট ফি, এবং প্রতিটি ভিজিট শেষে সম্পূর্ণ কেয়ার লগ।”",
+          source: "স্বচ্ছ পারিবারিক সেবা"
+        }
+      ],
+      safetyTitle: "দুপক্ষের নিরাপত্তায় তৈরি",
+      safetyLead: "পরিবার একজন নার্সকে ঘরে ডাকেন, আর কেয়ারার যান অচেনা বাড়িতে। ডিএনসি কেয়ার দুপক্ষের পরিচয় যাচাই করে এবং প্রতিটি শিফট পর্যবেক্ষণ করে।",
+      safetyLink: "নিরাপত্তা নীতি পড়ুন",
       safetyShort: [
-        ["pin", "প্রতিটি বুকিংয়ের জন্য দরজায় আলাদা পিন"],
-        ["schedule", "শিফটের সময় চেক-ইন; ১৫ মিনিটের মধ্যে একজন মানুষ যুক্ত হন"],
+        ["pin", "প্রতিটি বুকিংয়ের জন্য দরজায় আলাদা ৪ অঙ্কের আগমন পিন"],
+        ["schedule", "ঘণ্টায় চেক-ইন; বাদ পড়লে ১৫ মিনিটের মধ্যে মানুষ যুক্ত হন"],
         ["visibility_off", "নীরব বিপদ পিন, যা সাধারণ চেক-ইনের মতো দেখায়"],
-        ["sos", "এসওএস: ৩ সেকেন্ড চেপে ধরুন, তারপর ৫ সেকেন্ডের কাউন্টডাউন"],
+        ["sos", "ভুলবশত চালু হয় না এমন এসওএস: ৩ সেকেন্ড চাপুন, তারপর ৫ সেকেন্ড কাউন্টডাউন"],
         ["logout", "অনিরাপদ বাড়ি থেকে কেয়ারার চলে যেতে পারেন, তবুও পারিশ্রমিক পান"]
       ],
       priceQ: "খরচ কত?",
       carerQ: "আপনি কি ডিএনসির নার্স বা শিক্ষার্থী?",
       carerLink: "কেয়ারার হিসেবে যোগ দিন",
-      eyebrow: "ড্যাফোডিল নার্সিং কলেজের উদ্যোগ",
-      title: "ডিএনসি-প্রশিক্ষিত ও যাচাইকৃত নার্সদের নির্ভরযোগ্য হোম কেয়ার",
-      lead: "ঢাকায় আপনার পরিবারের জন্য নিবন্ধিত নার্স বা ডিএনসির শিক্ষার্থী কেয়ারগিভার বুক করুন।",
-      ctaBook: "কেয়ারার বুক করুন", ctaNurse: "কেয়ারার হিসেবে যোগ দিন", ctaDemo: "৩ মিনিটে ঘুরে দেখুন",
-      demoLine: "নমুনা তথ্যের ডেমো। কিছুই পাঠানো বা সংরক্ষণ করা হয় না।",
       mockShift: "আজ", mockShiftVal: "সকাল ৮টা থেকে রাত ৮টা · উত্তরা",
       mockPin: "আগমন পিন", mockPinVal: "যাচাই হয়েছে",
       chipCheckin: "২ মিনিট আগে চেক-ইন করেছেন", chipLog: "কেয়ার লগ পরিবারকে পাঠানো হয়েছে",
       trust: [["ডিএনসি যাচাইকৃত", "কলেজের রেকর্ড থেকে যোগ্যতা"], ["নিরাপদ শিফট", "আগমন পিন, চেক-ইন ও এসওএস"], ["স্পষ্ট দাম", "বুক করার আগেই খরচ দেখুন"], ["বাংলা ও ইংরেজি", "নিজের ভাষায় ব্যবহার করুন"]],
-      howTitle: "তিন ধাপে বুকিং",
-      how: [
-        ["কী প্রয়োজন জানান", "সেবার ধরন, তারিখ ও এলাকা"],
-        ["যাচাইকৃত কেয়ারার বেছে নিন", "ডিএনসির দেওয়া যোগ্যতাসহ"],
-        ["প্রতিটি শিফট অনুসরণ করুন", "লাইভ অবস্থা ও প্রতিটি ভিজিটের পর কেয়ার লগ"]
-      ],
       servicesTitle: "আমাদের সেবা",
       servicesLead: "চিকিৎসা-সংক্রান্ত কাজ শুধু নিবন্ধিত নার্সরা করেন। দৈনন্দিন সেবা ডিএনসির শিক্ষার্থী কেয়ারগিভাররাও করতে পারেন।",
-      byRn: "নিবন্ধিত নার্স", byAny: "নার্স বা কেয়ারগিভার",
-      safetyTitle: "দুপক্ষের নিরাপত্তায় তৈরি",
-      safetyLead: "পরিবার একজন অপরিচিত মানুষকে ঘরে ডাকেন, কেয়ারার যান অচেনা বাড়িতে। ডিএনসি কেয়ার দুজনকেই সুরক্ষা দেয়।",
+      byRn: "নিবন্ধিত নার্স · বিএনএমসি", byAny: "নার্স বা ডিএনসি কেয়ারগিভার",
       safety: [
         ["দুপক্ষই যাচাইকৃত", "কেয়ারাররা ডিএনসির রেকর্ড থেকে যাচাইকৃত। পরিবার ফোন নম্বর, আর রাতের শিফটে পরিচয়পত্রও যাচাই করে।"],
         ["আগমন পিন", "প্রতিটি বুকিংয়ের আলাদা পিন। কেয়ারার দরজায় তা লেখেন, ফলে সঠিক মানুষ সঠিক বাড়িতে পৌঁছান।"],
@@ -472,14 +602,17 @@ window.I18N = {
       priceNote: "ডেমোর জন্য নমুনা দাম। নিজের পছন্দের সময়ের দাম ঘণ্টা হিসেবে।",
       carerTitle: "আপনি কি ডিএনসির নার্স বা শিক্ষার্থী?",
       carerLead: "কাছাকাছি শিফট পান, প্রতিটি শিফট ফির {pct}% রাখুন, আর পেছনে থাকুক একটি নিরাপত্তা ব্যবস্থা।",
-      faqTitle: "প্রশ্ন",
+      faqTitle: "আরও জানতে চান?",
+      faqLead: "কেয়ারার, প্রাতিষ্ঠানিক অধিভুক্তি, নিরাপত্তা ও মূল্য সম্পর্কে সাধারণ প্রশ্নোত্তর।",
       faq: [
-        ["কেয়ারাররা কারা?", "ড্যাফোডিল নার্সিং কলেজ থেকে পাশ করা নিবন্ধিত নার্স, এবং দৈনন্দিন অ-চিকিৎসা সেবার জন্য কেয়ারগিভার হিসেবে কাজ করা ডিএনসির নার্সিং শিক্ষার্থী।"],
+        ["কেয়ারাররা কারা?", "ড্যাফোডিল নার্সিং কলেজ থেকে পাশ করা নিবন্ধিত নার্স (ঢাকা বিশ্ববিদ্যালয়ের অধিভুক্ত ও বিএনএমসি নিবন্ধিত), এবং দৈনন্দিন অ-চিকিৎসা সেবার জন্য ডিএনসির তত্ত্বাবধানে থাকা নার্সিং শিক্ষার্থী।"],
+        ["ডিএনসির প্রাতিষ্ঠানিক অধিভুক্তি কী কী?", "ড্যাফোডিল নার্সিং কলেজ ড্যাফোডিল গ্রুপের একটি প্রতিষ্ঠান, ঢাকা বিশ্ববিদ্যালয়ের (ঢাবি) অধিভুক্ত, এবং বাংলাদেশ নার্সিং ও মিডওয়াইফারি কাউন্সিলের (বিএনএমসি) লাইসেন্সিং মানদণ্ড অনুসরণ করে।"],
         ["নারী কেয়ারার চাওয়া যাবে কি?", "হ্যাঁ। নারী বা পুরুষ কেয়ারার বেছে নিতে পারেন। নারী কেয়ারাররা রাতের শিফট করেন কেবল তখনই, যখন বাড়িতে আরেকজন প্রাপ্তবয়স্ক নারী থাকেন।"],
         ["বাতিল করতে চাইলে কী হবে?", "কেয়ারার গ্রহণ করার আগে বাতিল করা বিনামূল্যে। এরপর সামান্য বুকিং ফি ও যাতায়াত খরচ লাগতে পারে।"],
         ["এটি কি জরুরি সেবা?", "না। জরুরি অবস্থায় ৯৯৯-এ কল করুন। ডিএনসি কেয়ার পরিকল্পিত হোম কেয়ারের জন্য।"]
       ],
-      finalTitle: "৩ মিনিটে পুরো সেবাটি দেখুন"
+      finalTitle: "৩ মিনিটে পুরো সেবাটি দেখুন",
+      finalLead: "পরিবারের বুকিং অভিজ্ঞতা এবং নার্সের শিফট নিরাপত্তা ব্যবস্থা দুটোই ঘুরে দেখুন।"
     },
     welcome: {
       kicker: "ড্যাফোডিল নার্সিং কলেজ",
@@ -572,7 +705,10 @@ window.I18N = {
       rating: "{r} রেটিং · {n}টি শিফট",
       view: "প্রোফাইল দেখুন",
       nightFilter: "রাতে বাড়িতে প্রাপ্তবয়স্ক নারী না থাকায় এই শিফটে নারী কেয়ারারদের দেখানো হচ্ছে না।",
-      clinicalNote: "আপনার অনুরোধে চিকিৎসা-সংক্রান্ত কাজ আছে, তাই শুধু নিবন্ধিত নার্সদের দেখানো হচ্ছে।"
+      clinicalNote: "আপনার অনুরোধে চিকিৎসা-সংক্রান্ত কাজ আছে, তাই শুধু নিবন্ধিত নার্সদের দেখানো হচ্ছে।",
+      filterAll: "সবাই", filterRn: "নার্স (RN)", filterCg: "কেয়ারগিভার",
+      sortBest: "সেরা মিল", sortPrice: "কম দাম", sortRating: "সেরা রেটিং",
+      noFilterRes: "এই ফিল্টারে কেউ নেই। সব ম্যাচ দেখানো হচ্ছে।"
     },
     carer: {
       verified: "ডিএনসির রেকর্ড থেকে যাচাইকৃত",
@@ -663,7 +799,7 @@ window.I18N = {
       rx: "যুক্ত আছে", earn: "আপনার আয়", earnNote: "ডিএনসি কেয়ারের ১৫% ফি বাদে, এই বুকিংয়ের সব শিফট মিলিয়ে।",
       accept: "কাজটি গ্রহণ করুন", decline: "প্রত্যাখ্যান",
       declined: "প্রত্যাখ্যাত। আসল অ্যাপে কাজটি পরের কেয়ারারের কাছে যাবে। ডেমো চালিয়ে যেতে গ্রহণ করুন।",
-      call: "পরিবারকে কল করুন (গোপন নম্বর)", start: "শুরু: সেলফি যাচাই",
+      call: "পরিবারকে কল করুন (গোপন নম্বর)", callToast: "গোপন নম্বর কল প্রস্তুত (শুধু ডেমো — কোনো কল করা হয়নি)", start: "শুরু: সেলফি যাচাই",
       selfieTitle: "সেলফি যাচাই",
       selfieLead: "শিফটের আগে নিশ্চিত করুন যে এটি আপনিই। আপনার মুখ ডিএনসির রেকর্ডের সাথে মেলানো হয়।",
       selfieBtn: "নমুনা সেলফি তুলুন", selfieOk: "ডিএনসির রেকর্ডের সাথে মিলেছে", toArrive: "আমি পৌঁছেছি",

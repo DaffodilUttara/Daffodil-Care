@@ -84,6 +84,14 @@ document.addEventListener("alpine:init", () => {
     policy: null,
     error: "",
     savedRoute: null,
+    heroTab: "shift",
+    howStep: 0,
+    estTier: "rn",
+    estArea: "uttara",
+    matchFilter: "all",
+    matchSort: "best",
+    toast: "",
+    toastTimer: null,
     ...freshState(),
 
     data: window.DATA,
@@ -107,6 +115,72 @@ document.addEventListener("alpine:init", () => {
     ],
     policyKeys: ["terms", "privacy", "disclaimer", "refund", "safety", "conduct", "consent"],
 
+    scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    setHeroTab(tab) {
+      this.heroTab = tab;
+      this.$nextTick(() => this.animateSwap(".hero-pane-active"));
+    },
+    setHowStep(i) {
+      this.howStep = i;
+      this.$nextTick(() => this.animateSwap(".hw-pane-active"));
+    },
+    animateSwap(selector) {
+      if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const el = document.querySelector(selector);
+      if (el) window.gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", clearProps: "transform" });
+    },
+    initMotion() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const run = () => {
+        if (!window.gsap) return;
+        const g = window.gsap;
+        if (window.ScrollTrigger) g.registerPlugin(window.ScrollTrigger);
+        if (this.is("/")) {
+          g.from(".nb-hero-head > *", { opacity: 0, y: 16, duration: 0.55, stagger: 0.06, ease: "power2.out", clearProps: "all" });
+          g.from(".hero-stage-shell", { opacity: 0, y: 22, scale: 0.98, duration: 0.65, delay: 0.12, ease: "power3.out", clearProps: "all" });
+          g.to(".hero-float-card.a", { y: -8, duration: 2.8, repeat: -1, yoyo: true, ease: "sine.inOut" });
+          g.to(".hero-float-card.b", { y: 8, duration: 3.2, repeat: -1, yoyo: true, ease: "sine.inOut" });
+          g.to(".hero-orb.one", { x: 18, y: -14, duration: 7, repeat: -1, yoyo: true, ease: "sine.inOut" });
+          g.to(".hero-orb.two", { x: -16, y: 16, duration: 8, repeat: -1, yoyo: true, ease: "sine.inOut" });
+          if (window.ScrollTrigger) {
+            document.querySelectorAll(".nb-reveal").forEach((el) => {
+              g.from(el, {
+                opacity: 0, y: 22, duration: 0.55, ease: "power2.out", clearProps: "all",
+                scrollTrigger: { trigger: el, start: "top 86%", once: true }
+              });
+            });
+          }
+        }
+      };
+      if (window.gsap) run();
+      else window.addEventListener("load", run, { once: true });
+    },
+    showToast(msg) {
+      this.toast = msg;
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => { this.toast = ""; }, 2600);
+    },
+    copyText(val, label) {
+      const done = () => this.showToast((label || this.t("common.copied")) + " · " + val);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(String(val)).then(done).catch(() => {
+          this.fallbackCopy(val); done();
+        });
+      } else { this.fallbackCopy(val); done(); }
+    },
+    fallbackCopy(val) {
+      const ta = document.createElement("textarea");
+      ta.value = String(val);
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+      document.body.removeChild(ta);
+    },
+    callFamily() { this.showToast(this.t("nurse.callToast")); },
+
     init() {
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { saved = null; }
@@ -126,7 +200,16 @@ document.addEventListener("alpine:init", () => {
         if (this.is("/nurse/shift")) this.startShiftTimer();
       }
       window.addEventListener("hashchange", () => this.onHash());
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          this.policy = null;
+          this.menuOpen = false;
+          this.unlockOpen = false;
+          this.nurse.checkOpen = false;
+        }
+      });
       document.documentElement.lang = this.lang;
+      this.$nextTick(() => this.initMotion());
     },
 
     // ---------- text, numbers, dates ----------
@@ -308,6 +391,13 @@ document.addEventListener("alpine:init", () => {
       this.confirmed = null;
       this.rxAttached = false;
       this.statusIdx = 0;
+      this.matchFilter = "all";
+      this.matchSort = "best";
+    },
+    bookingEstimate() {
+      const tier = (this.clinical() || this.booking.shift === "visit") ? "rn" : "caregiver";
+      const rate = this.priceFor({ tier });
+      return { tier, rate, total: rate * this.daysCount() };
     },
 
     // ---------- matching ----------
@@ -345,6 +435,20 @@ document.addEventListener("alpine:init", () => {
         .slice(0, 3);
     },
     shown() { const m = this.matches(); return m.length ? m : this.relaxed(); },
+    filteredShown() {
+      let list = [...this.shown()];
+      if (this.matchFilter !== "all") {
+        const sub = list.filter((c) => c.tier === this.matchFilter);
+        if (sub.length) list = sub;
+      }
+      if (this.matchSort === "price") list.sort((a, z) => this.priceFor(a) - this.priceFor(z) || z.rating - a.rating);
+      else if (this.matchSort === "rating") list.sort((a, z) => z.rating - a.rating || z.shifts - a.shifts);
+      return list;
+    },
+    filterEmpty() {
+      if (this.matchFilter === "all") return false;
+      return !this.shown().some((c) => c.tier === this.matchFilter);
+    },
     exact() { return this.matches().length > 0; },
     nightFilterActive() {
       return this.nightish() && !this.booking.womanPresent && this.booking.gender !== "male";
